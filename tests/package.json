@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node run.mjs test",
+    "og": "node og/render.mjs",
     "browsers": "node run.mjs install chromium webkit"
   },
   "devDependencies": {
