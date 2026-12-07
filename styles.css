@@ -772,8 +772,15 @@ html:not(.js) .dots { display: none; }
   html[data-page="home"] .rail .corner-3d { min-width: 44px; width: 44px; padding: 0; box-shadow: none; }
   html[data-page="home"] .rail .corner-3d { gap: 0; }
   html[data-page="home"] .rail .corner-3d .c3d-label { width: 0; overflow: hidden; white-space: nowrap; }
+  /* Keep the stack as tall as the stacked EN/ES, so the dots do not move when the rail opens (2026-12-07) */
+  html[data-page="home"] .rail .corner-stack { min-height: calc(var(--s3) + 1px + 90px + 8px + 44px); }
   @media (hover: hover) and (pointer: fine) {
     html[data-page="home"] .rail:hover, html[data-page="home"] .rail:focus-within { width: 216px; box-shadow: -8px 0 24px rgb(0 0 0 / .3); }
+    html[data-page="home"] .rail:hover .corner-stack, html[data-page="home"] .rail:focus-within .corner-stack { align-items: stretch; }
+    html[data-page="home"] .rail:hover .corner-stack > .lang-toggle, html[data-page="home"] .rail:focus-within .corner-stack > .lang-toggle { flex-direction: row; }
+    html[data-page="home"] .rail:hover .corner-stack > .lang-toggle span, html[data-page="home"] .rail:focus-within .corner-stack > .lang-toggle span { flex: 1; }
+    html[data-page="home"] .rail:hover .corner-3d, html[data-page="home"] .rail:focus-within .corner-3d { width: 100%; padding: 0 .8rem; gap: .4rem; }
+    html[data-page="home"] .rail:hover .corner-3d .c3d-label, html[data-page="home"] .rail:focus-within .corner-3d .c3d-label { width: auto; }
     html[data-page="home"] .rail:hover .dots a, html[data-page="home"] .rail:focus-within .dots a { justify-content: space-between; }
     html[data-page="home"] .rail:hover .dot-label, html[data-page="home"] .rail:focus-within .dot-label { position: static; width: auto; height: auto; clip: auto; font-size: .875rem; }
   }
