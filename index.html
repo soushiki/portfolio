@@ -153,6 +153,11 @@
       "how.cta": "¿Tienes una idea o un proceso de tu negocio que te gustaría mejorar? Conversemos.",
       "how.svc": "Ver servicios y precios",
       "btn.email": "Correo",
+      "copy.btn": "Copiar correo",
+      "copy.done": "Copiado",
+      "copy.failshort": "No se copió",
+      "copy.status": "Dirección de correo copiada",
+      "copy.fail": "No se pudo copiar. La dirección es",
       "more.h": "Proyectos anteriores",
       "more.sub": "8 proyectos más pequeños: apps en React de mi ruta de aprendizaje, un juego y un prototipo de sitio web.",
       "t.data": "Proyectos de ciencia de datos",
@@ -198,6 +203,7 @@
       "ct.p": "Para un proyecto: WhatsApp o correo. Para un empleo: LinkedIn o mi hoja de vida.",
     };</script>
     <script src="./public/js/i18n.js" defer></script>
+    <script src="./public/js/copy-email.js" defer></script>
     <script src="./public/js/more.js" defer></script>
     <script src="./public/js/motion.js" defer></script>
     <script src="./public/js/intro.js" defer></script>
@@ -530,9 +536,11 @@
         <div class="hero-actions">
           <a class="btn btn-primary btn-discuss" href="https://wa.me/573188022279?text=Hi%20Sebastian%21%20I%27m%20interested%20in%20discussing%20a%20digital%20project%20for%20my%20business." data-i18n-attr="href:url.discuss" target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2a9.9 9.9 0 0 0-8.49 14.96L2 22l5.2-1.52A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.3 14.98l-.3-.19-3.08.9.92-3-.2-.31A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.3c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.07 3.3 5.1 4.5 2.52 1 3.03.8 3.57.75.55-.05 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.67-2.08-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57z"/></svg> <span data-i18n="btn.discuss">Let's discuss your project</span></a>
           <a class="btn" href="mailto:sebastianherrerajr@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i> <span data-i18n="btn.email">Email</span></a>
+          <button type="button" class="btn copy-email" data-copy="sebastianherrerajr@gmail.com" hidden><span class="copy-labels"><span class="cl-idle"><i class="fa-regular fa-copy" aria-hidden="true"></i> <span data-i18n="copy.btn">Copy email</span></span><span class="cl-done" data-i18n="copy.done">Copied</span><span class="cl-fail" data-i18n="copy.failshort">Copy failed</span></span></button>
           <a class="btn" href="https://www.linkedin.com/in/sebastian-herrera-claro-23a0af/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
           <a class="btn" href="https://github.com/soushiki" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>
         </div>
+        <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
       </section>
     </main>
 
