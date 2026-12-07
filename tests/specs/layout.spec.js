@@ -146,19 +146,24 @@ for (const url of PAGES) {
           return { iw: innerWidth, ih: innerHeight, lang: q('.corner-stack > .lang-toggle'), pill: q('.corner-3d'), nav: q('.nav'), brand: q('.nav-brand'), resume: q('.nav-resume'), burger: q('.nav-toggle'), langInNav: !!document.querySelector('.nav .lang-toggle') };
         });
         const inter = (a, b) => a && b && a.w > 0 && b.w > 0 && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-        for (const [name, el] of [['lang', r.lang], ['pill', r.pill]]) {
+        // services.html has no 3D button (no 3D version of that page); the lang toggle still sits in the corner stack.
+        const parts = r.pill ? [['lang', r.lang], ['pill', r.pill]] : [['lang', r.lang]];
+        if (!url.includes('services')) expect(r.pill, 'pill missing').not.toBeNull();
+        for (const [name, el] of parts) {
           expect(el, `${name} missing`).not.toBeNull();
           expect(el.w > 0 && el.h > 0, `${name} has no size`).toBe(true);
           expect(el.l >= 0 && el.t >= 0 && el.r <= r.iw + 0.5 && el.b <= r.ih + 0.5, `${name} outside viewport ${fmt(el)}`).toBe(true);
           expect(el.h, `${name} height`).toBeGreaterThanOrEqual(43.5);
         }
         const zone = { l: r.iw - 240, t: r.ih - 72, r: r.iw, b: r.ih, w: 240, h: 72 };
-        for (const [name, el] of [['lang', r.lang], ['pill', r.pill]]) {
+        for (const [name, el] of parts) {
           expect(inter(el, zone), `${name} in netlify corner`).toBeFalsy();
           expect(inter(el, r.nav), `${name} overlaps nav`).toBeFalsy();
         }
-        expect(inter(r.lang, r.pill), 'lang intersects pill').toBeFalsy();
-        expect(r.lang.b, 'lang above pill').toBeLessThanOrEqual(r.pill.t + 0.5);
+        if (r.pill) {
+          expect(inter(r.lang, r.pill), 'lang intersects pill').toBeFalsy();
+          expect(r.lang.b, 'lang above pill').toBeLessThanOrEqual(r.pill.t + 0.5);
+        }
         expect(r.langInNav, 'lang toggle still in nav').toBe(false);
       });
     });

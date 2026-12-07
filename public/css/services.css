@@ -8,6 +8,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 .lang-toggle { min-height: 44px; min-width: 44px; cursor: pointer; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 0 .75rem; font: inherit; display: inline-flex; gap: .4rem; align-items: center; justify-content: center; }
 .lang-toggle .is-active { color: var(--text); font-weight: 700; }
+.corner-stack > .lang-toggle { padding: 0; gap: 0; overflow: hidden; }
 .btn { min-height: 44px; }
 
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 1rem; }
@@ -62,6 +63,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .contact-box p { margin: 0 0 1.1rem; color: var(--muted); }
 .job-line { padding: 2rem 0 calc(88px + 96px + 16px + env(safe-area-inset-bottom)); text-align: center; color: var(--muted); }
 .job-line a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+
+/* Hours-saved calculator */
+#panel-tools .offers { grid-template-columns: minmax(260px, 1fr) 2fr; align-items: stretch; }
+@media (max-width: 1024px) { #panel-tools .offers { grid-template-columns: 1fr; } }
+.calc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); align-items: start; }
+.calc-field label { display: block; margin: 0 0 var(--s1); }
+.calc-field input { width: 100%; min-height: 44px; padding: var(--s2) var(--s3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
+.calc-field input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.offer .calc-small { margin: var(--s1) 0 0; color: var(--muted); font-size: .9rem; }
+#calc-out { display: block; margin-top: var(--s3); font-size: 1.25rem; min-height: 4rem; }
+.offer .calc-note { margin-top: var(--s2); }
+.calc-note a { text-decoration: underline; }
+@media (max-width: 600px) { .calc-fields { grid-template-columns: 1fr; } }
+@media (max-width: 400px) { .offer.calc h4 { min-height: 2lh; } }
 
 /* Tablet */
 @media (min-width: 601px) and (max-width: 1024px) {

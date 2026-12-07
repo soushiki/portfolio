@@ -39,9 +39,6 @@
       "nav.services": "Servicios",
       "nav.contact": "Contacto",
       "nav.menu": "Menú",
-      "url3d": "https://sebherr-3d.netlify.app/?lang=es",
-      "nav.3dtitle": "Recorre mi portafolio en 3D",
-      "corner3d": "Versión 3D",
       "hero.pill": "Disponible para proyectos freelance",
       "hero.h1": "Sitios web y traducción inglés ↔ español para pequeños negocios",
       "hero.promise": "Precios fijos y avances por escrito. Sin llamadas.",
@@ -70,6 +67,18 @@
       "o.tools.h": "Automatización de tareas repetitivas de oficina",
       "o.tools.p": "Por ejemplo, convertir recibos en una hoja de cálculo.",
       "tools.price": "cotización por proyecto",
+      "calc.h": "¿Cuánto tiempo te ahorraría?",
+      "calc.n": "Recibos al mes",
+      "calc.m": "Tus minutos por recibo, digitado a mano",
+      "calc.hint": "Cámbialo por tu propio tiempo.",
+      "calc.note": "Ingresos App: 0,85 min por recibo, medido en 107 recibos reales (revisión incluida).",
+      "calc.link": "Mira cómo funciona",
+      "calc.bad": "Escribe los dos números.",
+      "calc.none": "A esa velocidad la app no ahorra tiempo.",
+      "calc.pre": "Unas ",
+      "calc.post": " ahorradas al mes",
+      "calc.hours": "horas",
+      "calc.hour": "hora",
       "ex.h": "Ejemplos",
       "ex.sub": "Dos proyectos reales que puedes abrir y probar.",
       "ex.brasa": "Landing page de un restaurante: menú, sedes y pedidos, pensada primero para el celular.",
@@ -117,7 +126,6 @@
       </ul>
     </nav>
     <div class="corner-stack" data-lang-toggle>
-      <a class="corner-3d" href="https://sebherr-3d.netlify.app" target="_blank" rel="noopener" title="Tour my portfolio in 3D" data-i18n-attr="href:url3d;title:nav.3dtitle"><i class="fa-solid fa-rocket" aria-hidden="true"></i><span data-i18n="corner3d">3D version</span></a>
     </div>
 
     <header class="svc-hero" id="top">
@@ -189,6 +197,24 @@
               <article class="offer">
                 <h4 data-i18n="o.tools.h">Automating repetitive office tasks</h4>
                 <p data-i18n="o.tools.p">For example, turning receipts into a spreadsheet.</p>
+              </article>
+              <article class="offer calc">
+                <h4 data-i18n="calc.h">How much time would it save you?</h4>
+                <form class="calc" novalidate>
+                  <div class="calc-fields">
+                    <div class="calc-field">
+                      <label for="calc-n" data-i18n="calc.n">Receipts per month</label>
+                      <input id="calc-n" name="n" type="number" inputmode="numeric" min="1" max="100000" step="1" value="300" />
+                    </div>
+                    <div class="calc-field">
+                      <label for="calc-m" data-i18n="calc.m">Your minutes per receipt, typed by hand</label>
+                      <input id="calc-m" name="m" type="number" inputmode="decimal" min="0" max="60" step="any" value="2" aria-describedby="calc-m-hint" />
+                      <p id="calc-m-hint" class="calc-small" data-i18n="calc.hint">Change it to your own time.</p>
+                    </div>
+                  </div>
+                  <output id="calc-out" for="calc-n calc-m" aria-live="polite">About <strong>5.8 hours</strong> saved each month</output>
+                  <p class="calc-small calc-note"><span data-i18n="calc.note">Ingresos App: 0.85 min per receipt, measured on 107 real receipts (review included).</span> <a href="./public/html/ingresos-demo.html" data-i18n="calc.link">See how it works</a></p>
+                </form>
               </article>
             </div>
           </div>
@@ -314,6 +340,40 @@
           a.addEventListener('click', function (e) { e.preventDefault(); });
         });
       })();
+    </script>
+    <script>
+    (function () {
+      var APP_MIN = 0.85;
+      var form = document.querySelector('form.calc');
+      var out = document.getElementById('calc-out');
+      var nIn = document.getElementById('calc-n');
+      var mIn = document.getElementById('calc-m');
+      if (!form || !out) return;
+      function t(k, f) { return window.I18N ? window.I18N.t(k, f) : f; }
+      function render() {
+        var es = window.I18N && window.I18N.lang === 'es';
+        var n = nIn.valueAsNumber, m = mIn.valueAsNumber;
+        out.textContent = '';
+        if (isNaN(n) || isNaN(m) || n < 1 || m < 0) { out.textContent = t('calc.bad', 'Enter both numbers.'); return; }
+        if (m <= APP_MIN) { out.textContent = t('calc.none', 'At that speed the app saves no time.'); return; }
+        var hours = n * (m - APP_MIN) / 60;
+        var num = new Intl.NumberFormat(es ? 'es-CO' : 'en-US', { maximumFractionDigits: 1 }).format(hours);
+        var one = num === '1';
+        var strong = document.createElement('strong');
+        strong.textContent = num + ' ' + (one ? t('calc.hour', 'hour') : t('calc.hours', 'hours'));
+        out.appendChild(document.createTextNode(t('calc.pre', 'About ')));
+        out.appendChild(strong);
+        out.appendChild(document.createTextNode(t('calc.post', ' saved each month')));
+      }
+      form.addEventListener('input', render);
+      form.addEventListener('submit', function (e) { e.preventDefault(); });
+      render();
+      // i18n.js is deferred: it exists only from DOMContentLoaded on.
+      document.addEventListener('DOMContentLoaded', function () {
+        render();
+        if (window.I18N) window.I18N.onChange(render);
+      });
+    })();
     </script>
     <script>
     (function () {
