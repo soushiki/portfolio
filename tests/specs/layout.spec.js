@@ -119,7 +119,7 @@ for (const url of PAGES) {
         for (const p of ['top', 'middle', 'bottom']) {
           await page.evaluate((p) => {
             const max = document.documentElement.scrollHeight - innerHeight;
-            window.scrollTo(0, p === 'top' ? 0 : p === 'middle' ? max / 2 : max);
+            window.scrollTo({ top: p === 'top' ? 0 : p === 'middle' ? max / 2 : max, behavior: 'instant' }); // html has scroll-behavior: smooth
           }, p);
           await raf2(page);
           const hits = await page.evaluate((p) => {

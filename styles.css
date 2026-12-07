@@ -380,6 +380,7 @@ html.motion-calm .dots a::before { transition: background 0.2s; }
     .hero-actions .btn { justify-content: center; min-height: 44px; padding: 0.55rem 0.75rem; text-align: center; }
     .hero-actions .btn-primary:first-child { grid-column: 1 / -1; }
     .hero-actions .btn-discuss { grid-column: 1 / -1; }
+    .hero-actions .btn-primary:first-child:has(+ .btn-try) { grid-column: auto; }
 
     /* Doors + strip */
     .doors { gap: var(--s3); padding: 0 var(--s3); }
@@ -659,3 +660,6 @@ html:not(.js) .dots { display: none; }
     .nav-resume .label-short { display: inline; }
 }
 @media (max-width: 359px) { .nav-resume { padding-inline: 0.7rem; min-width: 4.7rem; } }
+.card-body .try-badge, .try-badge { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--surface-2); color: var(--text); }
+
+@media (min-width: 1040px) { .panel-who > .hero-actions { margin-inline: -4.5rem; } } /* 5 hero buttons need ~915px (EN) and ~960px (ES); the panel column is 820px */
