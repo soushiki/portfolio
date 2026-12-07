@@ -502,7 +502,9 @@ html { scroll-padding-top: var(--nav-h); scroll-behavior: smooth; } /* intro.js 
 /* Progress dots */
 .dots { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 9; }
 .dots ul { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
-.dots a { display: grid; place-items: center; width: 28px; height: 28px; }
+.dots a { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); min-height: 44px; min-width: 44px; padding: 0 14px 0 var(--s2); color: var(--muted); text-decoration: none; border-radius: 999px; }
+.dots a::before { order: 2; flex: none; }
+.dots a .dot-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dots a::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; transition: background 0.2s, transform 0.2s; }
 .dots a[aria-current="true"]::before { background: var(--accent); transform: scale(1.25); }
 .dots a:hover::before { background: var(--accent); }
@@ -560,7 +562,6 @@ html { scroll-padding-top: var(--nav-h); scroll-behavior: smooth; } /* intro.js 
 @media (max-height: 500px) {
     :root { --nav-h: 0px; }
     .panel { min-height: 0; padding: 2rem 1rem; }
-    .dots { right: 6px; }
 }
 
 /* Calm motion: panels fade in (opacity only, 300 ms, no stagger); snapping stays as in full mode */
@@ -703,3 +704,47 @@ html:not(.js) .dots { display: none; }
 .log-repo, .log-time { color: var(--muted-on-surface); font-size: 0.85rem; white-space: nowrap; }
 .log-repo { overflow: hidden; text-overflow: ellipsis; }
 .log-msg { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Home section rail (2026-12-07) */
+@media (min-width: 1200px) and (min-height: 561px) {
+  html[data-page="home"] main, html[data-page="home"] .footer { padding-right: 232px; }
+  html[data-page="home"] .rail { position: fixed; z-index: 9; top: var(--nav-h); right: 0; bottom: 0; width: 216px; display: flex; flex-direction: column; justify-content: center; gap: var(--s3); padding: var(--s3) var(--s3) calc(72px + var(--s3)); border-left: 1px solid var(--border); background: var(--bg); }
+  html[data-page="home"] .rail .dots { position: static; transform: none; }
+  html[data-page="home"] .rail .dots ul { gap: 2px; }
+  html[data-page="home"] .rail .dots a { justify-content: space-between; width: 100%; }
+  html[data-page="home"] .rail .dot-label { position: static; width: auto; height: auto; overflow: hidden; clip: auto; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; }
+  html[data-page="home"] .rail .dots a[aria-current="true"] { color: var(--text); background: var(--surface); }
+  html[data-page="home"] .rail .dots a:hover { color: var(--text); }
+  html[data-page="home"] .rail .corner-stack { position: static; align-items: stretch; padding-top: var(--s3); border-top: 1px solid var(--border); }
+  html[data-page="home"] .rail .corner-stack > .lang-toggle { box-shadow: none; justify-content: stretch; }
+  html[data-page="home"] .rail .corner-stack > .lang-toggle span { flex: 1; }
+  html[data-page="home"] .rail .corner-3d { box-shadow: none; width: 100%; }
+  @supports selector(:target-current) {
+    html[data-page="home"] .rail .dots a[aria-current="true"] { background: transparent; color: var(--muted); }
+    html[data-page="home"] .rail .dots a:target-current { background: var(--surface); color: var(--text); }
+  }
+}
+@media (min-width: 601px) and (max-width: 1199px) and (min-height: 561px) {
+  html[data-page="home"] main, html[data-page="home"] .footer { padding-right: 88px; }
+  html[data-page="home"] .rail { position: fixed; z-index: 9; top: var(--nav-h); right: 0; bottom: 0; width: 72px; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: var(--s3); padding: var(--s2) var(--s2) calc(72px + var(--s2)); border-left: 1px solid var(--border); background: var(--bg); overflow: hidden; transition: width 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms; }
+  html[data-page="home"] .rail .dots { position: static; transform: none; }
+  html[data-page="home"] .rail .dots a { justify-content: flex-end; padding: 0 14px; }
+  html[data-page="home"] .rail .corner-stack { position: static; align-items: center; padding-top: var(--s3); border-top: 1px solid var(--border); }
+  html[data-page="home"] .rail .corner-stack > .lang-toggle { flex-direction: column; box-shadow: none; }
+  html[data-page="home"] .rail .corner-stack > .lang-toggle span { min-height: 44px; min-width: 44px; }
+  html[data-page="home"] .rail .corner-3d { min-width: 44px; width: 44px; padding: 0; box-shadow: none; }
+  html[data-page="home"] .rail .corner-3d { gap: 0; }
+  html[data-page="home"] .rail .corner-3d .c3d-label { width: 0; overflow: hidden; white-space: nowrap; }
+  @media (hover: hover) and (pointer: fine) {
+    html[data-page="home"] .rail:hover, html[data-page="home"] .rail:focus-within { width: 216px; box-shadow: -8px 0 24px rgb(0 0 0 / .3); }
+    html[data-page="home"] .rail:hover .dots a, html[data-page="home"] .rail:focus-within .dots a { justify-content: space-between; }
+    html[data-page="home"] .rail:hover .dot-label, html[data-page="home"] .rail:focus-within .dot-label { position: static; width: auto; height: auto; clip: auto; font-size: .875rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html[data-page="home"] .rail { transition: none; } }
+}
+@media (max-width: 600px), (max-height: 560px) {
+  html[data-page="home"] .rail { display: contents; }
+}
+@media (max-height: 560px) {
+  html[data-page="home"] .dots { display: none; }
+}

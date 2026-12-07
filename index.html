@@ -110,6 +110,8 @@
       "dots.build": "Lo que construyo",
       "dots.proof": "Pruebas",
       "dots.projects": "Proyectos",
+      "dots.now": "Ahora",
+      "dots.contact": "Contacto",
       "build.h": "…y reviso mi propio trabajo.",
       "build.sub": "Tres tipos de trabajo:",
       "b1.t": "Herramientas en el navegador",
@@ -278,18 +280,21 @@
         <li><a href="services.html" data-i18n="nav.services">Services</a></li>
       </ul>
     </nav>
-    <div class="corner-stack" data-lang-toggle>
-      <a class="corner-3d" href="https://sebherr-3d.netlify.app" target="_blank" rel="noopener" title="Tour my portfolio in 3D" data-i18n-attr="href:url3d;title:nav.3dtitle"><i class="fa-solid fa-rocket" aria-hidden="true"></i><span data-i18n="corner3d">3D version</span></a>
+    <div class="rail">
+      <nav class="dots" aria-label="Page sections" data-i18n-attr="aria-label:dots.aria">
+        <ul>
+          <li><a href="#intro" aria-current="true"><span class="dot-label" data-i18n="dots.who">Who I am</span></a></li>
+          <li><a href="#build"><span class="dot-label" data-i18n="dots.build">What I build</span></a></li>
+          <li><a href="#proof"><span class="dot-label" data-i18n="dots.proof">Proof</span></a></li>
+          <li><a href="#projects"><span class="dot-label" data-i18n="dots.projects">Projects</span></a></li>
+          <li><a href="#now"><span class="dot-label" data-i18n="dots.now">Right now</span></a></li>
+          <li><a href="#contact"><span class="dot-label" data-i18n="dots.contact">Contact</span></a></li>
+        </ul>
+      </nav>
+      <div class="corner-stack" data-lang-toggle>
+        <a class="corner-3d" href="https://sebherr-3d.netlify.app" target="_blank" rel="noopener" title="Tour my portfolio in 3D" data-i18n-attr="href:url3d;title:nav.3dtitle"><i class="fa-solid fa-rocket" aria-hidden="true"></i><span class="c3d-label" data-i18n="corner3d">3D version</span></a>
+      </div>
     </div>
-
-    <nav class="dots" aria-label="Page sections" data-i18n-attr="aria-label:dots.aria">
-      <ul>
-        <li><a href="#intro" aria-current="true"><span class="sr-only" data-i18n="dots.who">Who I am</span></a></li>
-        <li><a href="#build"><span class="sr-only" data-i18n="dots.build">What I build</span></a></li>
-        <li><a href="#proof"><span class="sr-only" data-i18n="dots.proof">Proof</span></a></li>
-        <li><a href="#projects"><span class="sr-only" data-i18n="dots.projects">Projects</span></a></li>
-      </ul>
-    </nav>
 
     <main id="main" tabindex="-1">
       <section class="panel panel-who" id="intro" aria-labelledby="intro-h" tabindex="-1">
