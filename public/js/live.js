@@ -238,3 +238,34 @@
     start();
   }
 })();
+
+/* ID card clock: Bogota local time, updated every minute */
+(function () {
+  'use strict';
+  var clock = document.querySelector('.id-clock');
+  if (!clock) return;
+
+  function render() {
+    try {
+      var lang = window.I18N ? window.I18N.lang : 'en';
+      var now = new Date();
+      var time = new Intl.DateTimeFormat(lang, { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' }).format(now);
+      var label = window.I18N ? window.I18N.t('id.local', 'local time') : 'local time';
+      clock.textContent = time;
+      var tail = document.createElement('span');
+      tail.className = 'id-local';
+      tail.textContent = ' ' + label;
+      clock.appendChild(tail);
+      clock.setAttribute('datetime', now.toISOString());
+    } catch (e) { /* keep the "UTC−5" markup text */ }
+  }
+
+  render();
+  setTimeout(function () {
+    render();
+    setInterval(render, 60000);
+  }, 60000 - (Date.now() % 60000));
+
+  // i18n.js swaps the text of [data-i18n] nodes, then calls listeners; defer so this runs last.
+  if (window.I18N) window.I18N.onChange(function () { render(); setTimeout(render, 0); });
+})();

@@ -607,7 +607,6 @@ html:not(.js) .dots { display: none; }
 .panel-who h1.who-name { font-size: clamp(2.4rem, 5.6vw, 3.6rem); line-height: 1.05; margin: 0; text-wrap: balance; }
 .panel-who h2.who-role { font-family: 'Mozilla Headline', sans-serif; font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 600; line-height: 1.25; margin: 0 0 0.75rem; color: var(--text); text-wrap: balance; }
 .panel-who .lead { margin-bottom: 1.25rem; }
-.panel-who .status-pill { margin: 0 0 1.1rem; }
 @media (max-width: 600px) {
   .who-head { justify-content: flex-start; gap: var(--s2, 12px); margin-bottom: var(--s2, 12px); }
   .who-head .avatar { width: 44px; height: 44px; }
@@ -615,12 +614,8 @@ html:not(.js) .dots { display: none; }
   html[lang="es"] .panel-who h1.who-name { font-size: clamp(1.6rem, 7.4vw, 2.1rem); }
   .panel-who h2.who-role { font-size: clamp(1.05rem, 4.6vw, 1.25rem); margin-bottom: var(--s2, 12px); }
   .panel-who .lead { margin-bottom: var(--s3, 16px); }
-  .panel-who .status-pill { margin-bottom: var(--s3, 16px); }
 }
 
-/* Hero: two status pills, wrap onto separate lines when they do not fit */
-.hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0 0 1.1rem; }
-.panel-who .hero-pills .status-pill { margin: 0; }
 .btn-discuss .wa-icon { flex: none; }
 
 /* Featured cards: problem / solution / what it changes */
@@ -643,9 +638,25 @@ html:not(.js) .dots { display: none; }
   #how .steps { grid-template-columns: 1fr; gap: var(--s3); }
   #how .steps li { padding: var(--s3); }
 }
+/* Hero ID card: 4 label | value rows, one under the other on every width; rows stay single-line */
+.id-card { display: grid; width: 100%; margin: 0 auto 1.1rem; max-width: 34rem; padding: .35rem .9rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius, 12px); text-align: left; font-size: .9rem; }
+.id-card > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; align-items: baseline; padding: .3rem 0; }
+.id-card > div + div { border-top: 1px solid var(--border); }
+.id-card dt { margin: 0; font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-on-surface); }
+.id-card dd { margin: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.id-clock { font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
-  .hero-pills { margin-bottom: var(--s3, 16px); }
+  .id-card { margin: 0 0 var(--s3, 16px); max-width: none; font-size: .82rem; padding: .2rem .75rem; }
+  .id-card > div { grid-template-columns: 5.25rem 1fr; gap: .5rem; padding: .22rem 0; }
+  .id-card dt { font-size: .68rem; }
 }
+/* Smallest phones: narrower label column; the clock keeps the time and drops "local time" */
+@media (max-width: 360px) { .id-card > div { grid-template-columns: 4.5rem 1fr; } }
+@media (max-width: 359px) { .id-local { display: none; } }
+
+/* "Built for" strip under the Featured projects heading (sits on the page background, so --muted like .section-head p) */
+.built-for { margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+.built-for strong { color: var(--text); }
 
 /* Desktop: nav links right-aligned (language switch now lives in .corner-stack) */
 @media (min-width: 601px) { .nav > .nav-links { margin-left: auto; } }
