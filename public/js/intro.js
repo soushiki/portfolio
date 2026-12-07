@@ -2,7 +2,8 @@
    full-page-slider snap: wheel, swipe and keys switch section at once (450 ms glide, one flick = one section)
    from the top of #intro to the top of #projects. A panel taller than the screen scrolls freely inside itself.
    Off for short landscape (height <= 500); hash links and focus scrolling stay native.
-   On touch screens (pointer: coarse) the touch handlers do nothing: CSS native mandatory snapping does the swipe. */
+   On touch screens (pointer: coarse) the touch handlers do nothing: CSS native mandatory snapping does the swipe,
+   switched on (html.snap-intro) only while the page is above the top of #projects. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -92,6 +93,40 @@
   }
   window.__introSnap = { stops: function () { return flat(layout()); } };
   var coarse = window.matchMedia('(pointer: coarse) and (min-height: 501px)');
+  // Touch snap zone: html.snap-intro while the #projects top is at or below the nav (CSS mandatory snap is on
+  // only then, inside the coarse media query). Below it the page scrolls freely, like the mouse slider.
+  var projEl = document.getElementById('projects'), hold = false, holdTimer = 0, snapRaf = 0;
+  function syncSnap() {
+    if (!projEl) return;
+    root.classList.toggle('snap-intro', !hold && projEl.getBoundingClientRect().top >= navH() - 1);
+  }
+  // An in-page link, a hash change or a page loaded with a hash may scroll past #projects: with mandatory snap on,
+  // the browser would stop that scroll at a snap point. Hold snapping off until the scroll ends: scrollend, or
+  // 250 ms without a scroll event (WebKit has no scrollend); 1.5 s if no scroll starts (from load for a hash URL).
+  function release() { if (!hold) return; hold = false; clearTimeout(holdTimer); syncSnap(); }
+  function holdSnap() {
+    hold = true; root.classList.remove('snap-intro');
+    clearTimeout(holdTimer); holdTimer = setTimeout(release, 1500);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (a && a.getAttribute('href').length > 1) holdSnap();
+  }, true);
+  window.addEventListener('hashchange', holdSnap);
+  if (location.hash.length > 1) {
+    holdSnap();
+    if (document.readyState !== 'complete') window.addEventListener('load', function () {
+      if (hold) { clearTimeout(holdTimer); holdTimer = setTimeout(release, 1500); }
+    }, { once: true });
+  }
+  window.addEventListener('scroll', function () {
+    if (hold) { clearTimeout(holdTimer); holdTimer = setTimeout(release, 250); return; }
+    if (snapRaf) return;
+    snapRaf = requestAnimationFrame(function () { snapRaf = 0; if (!hold) syncSnap(); });
+  }, { passive: true });
+  if ('onscrollend' in window) window.addEventListener('scrollend', release);
+  window.addEventListener('resize', syncSnap, { passive: true });
+  syncSnap();
   function off() { return innerHeight <= 500; }
   function active(st, y, dir) {
     var pt = st[lastI].top;
