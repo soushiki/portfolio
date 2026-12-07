@@ -141,3 +141,148 @@ test.describe('Right now: no layout shift', () => {
     });
   }
 });
+
+const H = 3600 * 1000;
+
+// Seed localStorage['p2d-panda'] before the page scripts run. ages are ms ago; a string is stored raw.
+async function seedPanda(page, ages) {
+  await page.addInitScript(
+    ([a]) => {
+      if (typeof a === 'string') return localStorage.setItem('p2d-panda', a);
+      const now = Date.now();
+      const o = {};
+      for (const k of Object.keys(a)) o[k] = now - a[k];
+      localStorage.setItem('p2d-panda', JSON.stringify(o));
+    },
+    [ages],
+  );
+}
+
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('p2d-panda')));
+const meter = (page, k) => page.locator('#pm-' + k).evaluate((m) => m.value);
+
+async function openPanda(page, url = URL_EN, vp = DESKTOP) {
+  await load(page, url, vp);
+  await page.locator('.tile-pet').scrollIntoViewIfNeeded();
+  await expect(page.locator('.pet-actions')).toBeVisible();
+}
+
+test.describe('Panda pet', () => {
+  test('first visit: half full, happy, no message, state saved', async ({ page }) => {
+    await openPanda(page);
+    for (const k of ['food', 'fun', 'brush']) {
+      const v = await meter(page, k);
+      expect(v).toBeGreaterThanOrEqual(48);
+      expect(v).toBeLessThanOrEqual(52);
+    }
+    await expect(page.locator('.pet-mood')).toHaveText('Panda is happy.');
+    await expect(page.locator('.pet-btn')).toHaveCount(3);
+    await expect(page.locator('.pet-btn').first()).toBeVisible();
+    await expect(page.locator('.pet-msg')).toHaveText('');
+    const s = await stored(page);
+    expect(Object.keys(s).sort()).toEqual(['brush', 'food', 'fun']);
+  });
+
+  test('feeding a hungry Panda fills food and saves the time', async ({ page }) => {
+    await seedPanda(page, { food: 5 * H, fun: 1 * H, brush: 1 * H });
+    await openPanda(page);
+    await expect(page.locator('.pet-mood')).toHaveText('Panda is hungry.');
+    await page.locator('.pet-btn[data-act="food"]').click();
+    expect(await meter(page, 'food')).toBe(100);
+    await expect(page.locator('.pet-msg')).toHaveText('Panda ate it all. Food 100%.');
+    const s = await stored(page);
+    expect(Math.abs(Date.now() - s.food)).toBeLessThan(10000);
+  });
+
+  test('refusal keeps the state', async ({ page }) => {
+    await seedPanda(page, { food: 3 * H, fun: 0, brush: 3 * H });
+    await openPanda(page);
+    const before = await stored(page);
+    await page.locator('.pet-btn[data-act="fun"]').click();
+    await expect(page.locator('.pet-msg')).toHaveText('Panda is too tired to play.');
+    expect(await meter(page, 'fun')).toBeGreaterThanOrEqual(90);
+    expect((await stored(page)).fun).toBe(before.fun);
+  });
+
+  test('state survives a reload', async ({ page }) => {
+    await openPanda(page);
+    await page.locator('.pet-btn[data-act="brush"]').click();
+    await page.reload({ waitUntil: 'load' });
+    await page.locator('.tile-pet').scrollIntoViewIfNeeded();
+    expect(await meter(page, 'brush')).toBeGreaterThanOrEqual(99);
+  });
+
+  test('bad stored data: no errors, half full', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await seedPanda(page, '{oops');
+    await openPanda(page);
+    for (const k of ['food', 'fun', 'brush']) {
+      const v = await meter(page, k);
+      expect(v).toBeGreaterThanOrEqual(48);
+      expect(v).toBeLessThanOrEqual(52);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('Spanish texts', async ({ page }) => {
+    await seedPanda(page, { food: 5 * H, fun: 1 * H, brush: 1 * H });
+    await openPanda(page);
+    await page.locator('.lang-toggle').first().click();
+    await expect(page.locator('label[for="pm-food"]')).toHaveText('Comida');
+    await page.locator('.pet-btn[data-act="food"]').click();
+    await expect(page.locator('.pet-msg')).toHaveText('Panda se lo comió todo. Comida 100 %.');
+    await expect(page.locator('.pm-val').first()).toHaveText('100 %');
+  });
+
+  for (const w of [320, 360, 768, 1280]) {
+    test(`no layout shift at ${w}px`, async ({ page }) => {
+      await seedPanda(page, { food: 5 * H, fun: 5 * H, brush: 1 * H });
+      await openPanda(page, URL_EN, { w, h: 900 });
+      const tileH = async () => Math.round((await page.locator('.tile-pet').boundingBox()).height);
+      const btnH = async () => Math.round((await page.locator('.pet-btn').first().boundingBox()).height);
+      const h0 = await tileH();
+      const b0 = await btnH();
+      await page.locator('.pet-btn[data-act="food"]').click();
+      await page.waitForTimeout(250);
+      expect(await tileH()).toBe(h0);
+      await page.locator('.pet-btn[data-act="fun"]').click();
+      await page.waitForTimeout(250);
+      expect(await tileH()).toBe(h0);
+      await page.locator('.lang-toggle').first().click();
+      await page.waitForTimeout(400);
+      expect(await tileH()).toBe(h0);
+      expect(await btnH()).toBe(b0);
+      // Spanish labels stay on one line
+      for (const b of await page.locator('.pet-btn').all()) expect(Math.round((await b.boundingBox()).height)).toBe(b0);
+      // no sideways scroll caused by the tile
+      const box = await page.locator('.tile-pet').boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(w + 0.5);
+    });
+  }
+
+  test('calm motion: no bounce animation', async ({ page }) => {
+    await seedPanda(page, { food: 5 * H, fun: 1 * H, brush: 1 * H });
+    await openPanda(page, '/index.html?lang=en&motion=calm');
+    await page.locator('.pet-btn[data-act="food"]').click();
+    const name = await page.locator('.pet-cat').evaluate((el) => getComputedStyle(el).animationName);
+    expect(name).toBe('none');
+  });
+
+  test('without JS the actions stay hidden in the HTML', async ({ page }) => {
+    const res = await page.request.get('/index.html');
+    expect(await res.text()).toContain('class="pet-actions" hidden');
+  });
+
+  test('axe: no violations in the Panda tile', async ({ page }) => {
+    await seedPanda(page, { food: 5 * H, fun: 1 * H, brush: 1 * H });
+    await openPanda(page);
+    await page.locator('.pet-btn[data-act="food"]').click();
+    await expect(page.locator('.pet-msg')).toHaveText('Panda ate it all. Food 100%.');
+    const res = await new AxeBuilder({ page })
+      .include('.tile-pet')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(res.violations).toEqual([]);
+  });
+});

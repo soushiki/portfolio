@@ -678,12 +678,38 @@ html:not(.js) .dots { display: none; }
 .now-grid { display: grid; grid-template-columns: 1fr; gap: var(--s4); }
 @media (min-width: 1024px) {
   .now-grid { grid-template-columns: 1fr 1fr; }
-  .tile-log { grid-column: 1 / -1; } /* temporary: spans the full row until a 4th tile arrives */
 }
 .tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
 .tile h3 { margin: 0; font-size: 1.15rem; }
 .tile-sub, .tile-foot { margin: 0; color: var(--muted-on-surface); font-size: 0.9rem; }
 .tile-foot { margin-top: auto; }
+/* Panda pet tile (2026-12-07) */
+.tile-pet .tile-foot a { text-decoration: underline; }
+.pet-svg { flex: none; color: var(--border); }
+.pet-body { display: flex; gap: var(--s4); align-items: center; }
+.pet-play { flex: 1; min-width: 0; }
+.pet-mood { margin: 0 0 var(--s2); font-weight: 600; }
+.pet-meters { display: grid; gap: var(--s2); }
+.pm { display: grid; grid-template-columns: 5.5rem 1fr 3rem; align-items: center; gap: var(--s2); }
+.pm label { font-size: 0.9rem; white-space: nowrap; }
+.pm-val { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.9rem; color: var(--muted-on-surface); white-space: nowrap; }
+.pm meter { appearance: none; -webkit-appearance: none; width: 100%; height: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.pm meter::-webkit-meter-bar { background: transparent; border: 0; height: 100%; }
+.pm meter::-webkit-meter-optimum-value, .pm meter::-webkit-meter-suboptimum-value, .pm meter::-webkit-meter-even-less-good-value { background: var(--accent); }
+.pm meter::-moz-meter-bar { background: var(--accent); }
+.tile-sized { display: grid; } /* both languages share one cell, so the height never changes on a language switch */
+.tile-sized > * { grid-area: 1 / 1; }
+.size-ghost { visibility: hidden; pointer-events: none; }
+.pet-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.pet-actions[hidden], .pet-play[hidden], .pet-msg[hidden] { display: none; }
+.pet-btn { min-height: 44px; width: 100%; justify-content: center; white-space: nowrap; cursor: pointer; font: inherit; font-weight: 500; background: transparent; padding-inline: 0.25rem; font-size: 0.9rem; }
+.pet-btn:hover { background: var(--surface-2); }
+@media (max-width: 400px) { .pet-btn i { display: none; } } /* "Alimentar" with an icon does not fit at 320-400 px */
+@media (max-width: 479px) { .pet-body { flex-direction: column; align-items: stretch; } .pet-svg { align-self: center; } } /* meters would be under 80 px wide beside the picture */
+.pet-msg { margin: 0; min-height: 2.8em; font-size: 0.95rem; line-height: 1.4; }
+@keyframes pet-bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+.pet-svg.is-bounce .pet-cat { animation: pet-bounce 240ms ease-out; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .pet-svg.is-bounce .pet-cat { animation: none; } }
 .now-list { margin: 0; display: grid; gap: var(--s2); }
 .now-list dt { color: var(--muted-on-surface); font-size: 0.85rem; }
 .now-list dd { margin: 0; }
