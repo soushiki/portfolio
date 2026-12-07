@@ -672,3 +672,34 @@ html:not(.js) .dots { display: none; }
 .card-body .try-badge, .try-badge { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--surface-2); color: var(--text); }
 
 @media (min-width: 1040px) { .panel-who > .hero-actions { margin-inline: -4.5rem; } } /* 5 hero buttons need ~915px (EN) and ~960px (ES); the panel column is 820px */
+
+/* Right now section */
+.now-grid { display: grid; grid-template-columns: 1fr; gap: var(--s4); }
+@media (min-width: 1024px) {
+  .now-grid { grid-template-columns: 1fr 1fr; }
+  .tile-log { grid-column: 1 / -1; } /* temporary: spans the full row until a 4th tile arrives */
+}
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.tile h3 { margin: 0; font-size: 1.15rem; }
+.tile-sub, .tile-foot { margin: 0; color: var(--muted-on-surface); font-size: 0.9rem; }
+.tile-foot { margin-top: auto; }
+.now-list { margin: 0; display: grid; gap: var(--s2); }
+.now-list dt { color: var(--muted-on-surface); font-size: 0.85rem; }
+.now-list dd { margin: 0; }
+.checks, .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.checks li { height: 4.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--s2); align-content: center; }
+.checks li + li { border-top: 1px solid var(--border); }
+.ck-name { grid-row: 1; grid-column: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-status { grid-row: 2; grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted-on-surface); font-size: 0.9rem; min-height: 1.3em; }
+.ck-link { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.log a { display: inline-block; min-height: 24px; line-height: 24px; }
+.ck-link .sr-only, .log-sha .sr-only { position: static; display: inline; width: auto; height: auto; margin: 0; clip: auto; font-size: 0; } /* inline, so the accessible name has no stray space */
+.ck-link { display: inline-block; min-height: 24px; line-height: 24px; } /* block, not flex: flex items make the accessible name read "Run details : name" */
+.log-prompt { margin: 0; font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 0.85rem; color: var(--muted-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.log { min-height: calc(5 * 3.25rem + 4 * 0.5rem); align-content: start; }
+.log li { height: 3.25rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--s2); align-content: center; }
+.log li.log-fallback { height: auto; display: block; }
+.log-sha { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 0.85rem; }
+.log-repo, .log-time { color: var(--muted-on-surface); font-size: 0.85rem; white-space: nowrap; }
+.log-repo { overflow: hidden; text-overflow: ellipsis; }
+.log-msg { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

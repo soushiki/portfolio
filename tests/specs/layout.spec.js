@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import { PAGES, VIEWPORTS, load, openMenu, raf2, fmt } from './helpers.js';
 
 for (const url of PAGES) {

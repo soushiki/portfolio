@@ -39,6 +39,31 @@
     })();</script>
     <link rel="stylesheet" href="./styles.css" />
       <script>window.I18N_ES = {
+      "now.h": "Ahora mismo",
+      "now.sub": "En qué estoy trabajando y qué hace mi código hoy.",
+      "nowc.h": "Qué estoy haciendo",
+      "nowc.shipped": "Lo último que entregué",
+      "nowc.secop": "Datos de SECOP Bolívar",
+      "nowc.date": "nov. 2026",
+      "nowc.now": "Ahora",
+      "nowc.doing": "Postulándome a cargos junior de QA, datos y desarrollo.",
+      "nowc.updated": "Actualizado en diciembre de 2026",
+      "checks.h": "Pruebas en vivo",
+      "checks.sub": "La última ejecución automática de cada grupo de pruebas en GitHub.",
+      "checks.n.mino": "Pruebas de Minoscreto",
+      "checks.n.nyc": "Pruebas diarias de la API NYC 311",
+      "checks.n.secop": "Actualización semanal de datos SECOP",
+      "checks.see": "Ver ejecuciones",
+      "checks.wait": "Comprobando…",
+      "checks.pass": "Correcto",
+      "checks.fail": "Falló",
+      "checks.other": "No terminó",
+      "checks.details": "Ver ejecución",
+      "checks.note": "Las pruebas de NYC 311 usan la API real de la ciudad a diario. Si la API cambia o va lenta, una ejecución falla: para eso están.",
+      "log.h": "Últimos commits",
+      "log.see": "Ver mi código en GitHub",
+      "log.wait": "Comprobando…",
+      "log.commit": ": commit en GitHub",
       "meta.title": "Sebastian Herrera · Portafolio",
       "meta.description": "Sebastian Herrera Claro, ingeniero de sistemas en Colombia. Busco roles junior de QA, datos y desarrollo. Herramientas probadas, proyectos de datos y apps web.",
       "nav.projects": "Proyectos",
@@ -204,6 +229,7 @@
     };</script>
     <script src="./public/js/i18n.js" defer></script>
     <script src="./public/js/copy-email.js" defer></script>
+    <script src="./public/js/live.js" defer></script>
     <script src="./public/js/more.js" defer></script>
     <script src="./public/js/motion.js" defer></script>
     <script src="./public/js/intro.js" defer></script>
@@ -475,6 +501,52 @@
         <a class="btn btn-primary" href="https://sebherr-3d.netlify.app" data-i18n-attr="href:url3d" target="_blank" rel="noopener"><span data-i18n="drive.btn">Take the tour</span> <i class="fa-solid fa-arrow-right"></i></a>
       </div>
       </div>
+
+      <section class="section" id="now" aria-labelledby="now-h">
+        <div class="section-head">
+          <h2 id="now-h" data-i18n="now.h">Right now</h2>
+          <p data-i18n="now.sub">What I'm working on, and what my code is doing today.</p>
+        </div>
+        <div class="now-grid">
+          <article class="tile tile-now" aria-labelledby="now-c-h">
+            <h3 id="now-c-h" data-i18n="nowc.h">What I'm doing</h3>
+            <dl class="now-list">
+              <div><dt data-i18n="nowc.shipped">Last shipped</dt><dd><a href="./secop.html" data-i18n="nowc.secop">SECOP Bolívar data pipeline</a> · <span data-i18n="nowc.date">Nov 2026</span></dd></div>
+              <div><dt data-i18n="nowc.now">Now</dt><dd data-i18n="nowc.doing">Applying for junior QA, data and developer roles.</dd></div>
+            </dl>
+            <p class="tile-foot" data-i18n="nowc.updated">Updated December 2026</p>
+          </article>
+          <article class="tile tile-checks" aria-labelledby="checks-h">
+            <h3 id="checks-h" data-i18n="checks.h">Live checks</h3>
+            <p class="tile-sub" data-i18n="checks.sub">The last automatic run of each test suite on GitHub.</p>
+            <ul class="checks">
+          <li data-repo="minoscreto" data-name-key="checks.n.mino">
+            <span class="ck-name" data-i18n="checks.n.mino">Minoscreto tests</span>
+            <span class="ck-status"></span>
+            <a class="ck-link" href="https://github.com/soushiki/minoscreto/actions" target="_blank" rel="noopener"><span class="ck-link-text" data-i18n="checks.see">See runs</span><span class="sr-only">: <span data-i18n="checks.n.mino">Minoscreto tests</span></span></a>
+          </li>
+          <li data-repo="api-tests-nyc311" data-name-key="checks.n.nyc">
+            <span class="ck-name" data-i18n="checks.n.nyc">NYC 311 daily API tests</span>
+            <span class="ck-status"></span>
+            <a class="ck-link" href="https://github.com/soushiki/api-tests-nyc311/actions" target="_blank" rel="noopener"><span class="ck-link-text" data-i18n="checks.see">See runs</span><span class="sr-only">: <span data-i18n="checks.n.nyc">NYC 311 daily API tests</span></span></a>
+          </li>
+          <li data-repo="secop-bolivar" data-name-key="checks.n.secop">
+            <span class="ck-name" data-i18n="checks.n.secop">SECOP weekly data refresh</span>
+            <span class="ck-status"></span>
+            <a class="ck-link" href="https://github.com/soushiki/secop-bolivar/actions" target="_blank" rel="noopener"><span class="ck-link-text" data-i18n="checks.see">See runs</span><span class="sr-only">: <span data-i18n="checks.n.secop">SECOP weekly data refresh</span></span></a>
+          </li>
+            </ul>
+            <p class="tile-foot" data-i18n="checks.note">The NYC 311 tests call the live city API every day. When the API changes or slows down, a run fails: that is what they are there to catch.</p>
+          </article>
+          <article class="tile tile-log" aria-labelledby="log-h">
+            <h3 id="log-h" data-i18n="log.h">Latest commits</h3>
+            <p class="log-prompt" aria-hidden="true">sebastian@cartagena:~$ git log --latest</p>
+            <ol class="log">
+              <li class="log-fallback"><a href="https://github.com/soushiki" target="_blank" rel="noopener" data-i18n="log.see">See my code on GitHub</a></li>
+            </ol>
+          </article>
+        </div>
+      </section>
 
       <section class="section" id="how" aria-labelledby="how-h-home">
         <div>
