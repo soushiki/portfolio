@@ -389,7 +389,6 @@ html.motion-calm .dots a::before { transition: background 0.2s; }
     .hero-actions .btn { justify-content: center; min-height: 44px; padding: 0.55rem 0.75rem; text-align: center; }
     .hero-actions .btn-primary:first-child { grid-column: 1 / -1; }
     .hero-actions .btn-discuss { grid-column: 1 / -1; }
-    .hero-actions .btn-primary:first-child:has(+ .btn-try) { grid-column: auto; }
 
     /* Doors + strip */
     .doors { gap: var(--s3); padding: 0 var(--s3); }
@@ -638,21 +637,25 @@ html:not(.js) .dots { display: none; }
   #how .steps { grid-template-columns: 1fr; gap: var(--s3); }
   #how .steps li { padding: var(--s3); }
 }
-/* Hero ID card: 4 label | value rows, one under the other on every width; rows stay single-line */
-.id-card { display: grid; width: 100%; margin: 0 auto 1.1rem; max-width: 34rem; padding: .35rem .9rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius, 12px); text-align: left; font-size: .9rem; }
-.id-card > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; align-items: baseline; padding: .3rem 0; }
-.id-card > div + div { border-top: 1px solid var(--border); }
-.id-card dt { margin: 0; font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-on-surface); }
+/* Hero info line: one row at a time, 4 rows share one grid cell so nothing jumps */
+.id-line { display: flex; align-items: center; justify-content: center; gap: var(--s1); width: 100%; max-width: 100%; margin: 1.75rem auto 2rem; }
+.id-card { display: grid; margin: 0; min-width: 0; max-width: 100%; font-size: .95rem; }
+.id-card > div { grid-area: 1 / 1; display: flex; align-items: baseline; justify-content: center; gap: .6rem; min-width: 0; opacity: 0; transform: translateY(6px); transition: opacity 250ms cubic-bezier(.2,.8,.2,1), transform 250ms cubic-bezier(.2,.8,.2,1); }
+.id-card > div.is-active { opacity: 1; transform: none; }
+.id-card dt { margin: 0; color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .id-card dd { margin: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .id-clock { font-variant-numeric: tabular-nums; }
+.id-pause { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font-size: .8rem; }
+.id-pause:hover { color: var(--text); border-color: var(--accent); }
+.id-pause:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .id-card > div { transition: none; transform: none; } }
 @media (max-width: 600px) {
-  .id-card { margin: 0 0 var(--s3, 16px); max-width: none; font-size: .82rem; padding: .2rem .75rem; }
-  .id-card > div { grid-template-columns: 5.25rem 1fr; gap: .5rem; padding: .22rem 0; }
-  .id-card dt { font-size: .68rem; }
+  .id-line { justify-content: flex-start; margin: 0 0 var(--s3); }
+  .id-card { font-size: .85rem; }
+  .id-card > div { justify-content: flex-start; }
+  .id-card dt { font-size: .78rem; }
 }
-/* Smallest phones: narrower label column; the clock keeps the time and drops "local time" */
-@media (max-width: 360px) { .id-card > div { grid-template-columns: 4.5rem 1fr; } }
-@media (max-width: 359px) { .id-local { display: none; } }
+@media (max-width: 359px) { .id-local { display: none; } .id-card > div { gap: .4rem; } .id-card dt { font-size: .74rem; } }
 
 /* "Built for" strip under the Featured projects heading (sits on the page background, so --muted like .section-head p) */
 .built-for { margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
@@ -683,7 +686,6 @@ html:not(.js) .dots { display: none; }
 @media (max-width: 359px) { .nav-resume { padding-inline: 0.7rem; min-width: 4.7rem; } }
 .card-body .try-badge, .try-badge { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--surface-2); color: var(--text); }
 
-@media (min-width: 1040px) { .panel-who > .hero-actions { margin-inline: -4.5rem; } } /* 5 hero buttons need ~915px (EN) and ~960px (ES); the panel column is 820px */
 
 /* Right now section */
 .now-grid { display: grid; grid-template-columns: 1fr; gap: var(--s4); }

@@ -269,3 +269,50 @@
   // i18n.js swaps the text of [data-i18n] nodes, then calls listeners; defer so this runs last.
   if (window.I18N) window.I18N.onChange(function () { render(); setTimeout(render, 0); });
 })();
+
+/* Hero info line: show one ID row at a time, rotate every 4 s, pause button */
+(function () {
+  'use strict';
+  var line = document.querySelector('.id-line');
+  if (!line) return;
+  var rows = line.querySelectorAll('.id-card > div');
+  var btn = line.querySelector('.id-pause');
+  if (!rows.length || !btn) return;
+  var icon = btn.querySelector('i');
+  var index = 0;
+  var hoverPaused = false;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var userPaused = !!reduce;
+
+  function show(i) {
+    for (var k = 0; k < rows.length; k++) rows[k].classList.remove('is-active');
+    rows[i].classList.add('is-active');
+  }
+
+  function setLabel() {
+    var es = window.I18N && window.I18N.lang === 'es';
+    var text;
+    if (userPaused) text = window.I18N ? window.I18N.t('id.play', 'Play the info line') : 'Play the info line';
+    else text = window.I18N ? window.I18N.t('id.pause', 'Pause the info line') : 'Pause the info line';
+    if (!es) text = userPaused ? 'Play the info line' : 'Pause the info line';
+    btn.setAttribute('aria-label', text);
+    if (icon) icon.className = 'fa-solid ' + (userPaused ? 'fa-play' : 'fa-pause');
+  }
+
+  setInterval(function () {
+    if (userPaused || hoverPaused || document.hidden) return;
+    index = (index + 1) % rows.length;
+    show(index);
+  }, 4000);
+
+  line.addEventListener('mouseenter', function () { hoverPaused = true; });
+  line.addEventListener('mouseleave', function () { hoverPaused = false; });
+  line.addEventListener('focusin', function () { hoverPaused = true; });
+  line.addEventListener('focusout', function (e) {
+    if (!e.relatedTarget || !line.contains(e.relatedTarget)) hoverPaused = false;
+  });
+  btn.addEventListener('click', function () { userPaused = !userPaused; setLabel(); });
+
+  setLabel();
+  if (window.I18N) window.I18N.onChange(function () { setLabel(); setTimeout(setLabel, 0); });
+})();
