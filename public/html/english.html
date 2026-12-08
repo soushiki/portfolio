@@ -1,459 +1,144 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sebastian Herrera Claro - Resume</title>
-    <style>
-        @media print {
-            @page {
-                size: A4;
-                margin: 0.5in 0.75in;
-            }
-            body {
-                print-color-adjust: exact;
-                -webkit-print-color-adjust: exact;
-            }
-            .no-print {
-                display: none;
-            }
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            
-        }
-
-        body {
-            font-family: 'Times New Roman', Times, serif;
-            font-size: 10pt;
-            line-height: 1.1;
-            color: #000;
-            background: white;
-            max-width: 8.5in;
-            margin: 0 auto;
-            padding: 0.4in 0.6in;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #000;
-            padding-bottom: 10px;
-        }
-
-        .header h1 {
-            font-size: 16pt;
-            font-weight: bold;
-            margin-bottom: 4px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .header h2 {
-            font-size: 12pt;
-            font-weight: normal;
-            margin-bottom: 8px;
-        }
-
-        .contact-info {
-            font-size: 10pt;
-            line-height: 1.3;
-        }
-
-        .section {
-            margin-bottom: 14px;
-        }
-
-        .section-title {
-            font-size: 12pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            border-bottom: 1px solid #000;
-            margin-bottom: 8px;
-            padding-bottom: 2px;
-        }
-
-        .subsection {
-            margin-bottom: 10px;
-        }
-
-        .job-header, .project-header, .education-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            margin-bottom: 4px;
-        }
-
-        .job-title, .project-title, .degree {
-            font-weight: bold;
-            font-size: 10pt;
-        }
-
-        .company, .university {
-            font-style: italic;
-            font-size: 10pt;
-        }
-
-        .date {
-            font-size: 10pt;
-            white-space: nowrap;
-        }
-
-        .location {
-            font-size: 10pt;
-            margin-bottom: 4px;
-        }
-
-        .description {
-            margin-left: 0;
-        }
-
-        .description li {
-            margin-bottom: 2px;
-            list-style-type: disc;
-            margin-left: 18px;
-        }
-
-        .skills-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 4px;
-        }
-
-        .skill-category {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-        }
-
-        .skill-category strong {
-            min-width: 180px;
-            font-weight: bold;
-        }
-
-        .skill-list {
-            flex: 1;
-        }
-
-        .summary-text {
-            text-align: justify;
-            line-height: 1.2;
-        }
-
-        .qualifications ul {
-            margin-left: 0;
-        }
-
-        .qualifications li {
-            margin-bottom: 3px;
-            list-style-type: disc;
-            margin-left: 20px;
-        }
-
-        .languages-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .language-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .language-name {
-            font-weight: bold;
-        }
-
-        .language-level {
-            font-style: italic;
-        }
-
-        .contact-info a, .date a, .description a {
-            color: inherit;
-        }
-
-        .download-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            z-index: 1000;
-        }
-
-        .download-btn:hover {
-            background: #0056b3;
-        }
-
-        @media screen and (max-width: 768px) {
-            body {
-                padding: 20px;
-                font-size: 10pt;
-            }
-            
-            .job-header, .project-header, .education-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .skill-category {
-                flex-direction: column;
-            }
-            
-            .skill-category strong {
-                min-width: auto;
-                margin-bottom: 2px;
-            }
-
-            .languages-grid {
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
-        }
-
-        .lang-link {
-            position: fixed;
-            top: 24px;
-            left: 20px;
-            font-family: Arial, sans-serif;
-            font-size: 13px;
-            color: #007bff;
-            z-index: 1000;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume · Sebastian Herrera</title>
+<meta name="description" content="Resume of Sebastian Herrera Claro: junior QA, data and web developer in Colombia.">
+<link rel="canonical" href="https://sebherr.netlify.app/public/html/english.html">
+<link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sebastian Herrera">
+<meta property="og:title" content="Resume · Sebastian Herrera">
+<meta property="og:description" content="Resume of Sebastian Herrera Claro: junior QA, data and web developer in Colombia.">
+<meta property="og:url" content="https://sebherr.netlify.app/public/html/english.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sebherr.netlify.app/assets/images/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Sebastian Herrera: junior QA, data and web developer in Colombia">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resume · Sebastian Herrera">
+<meta name="twitter:description" content="Resume of Sebastian Herrera Claro: junior QA, data and web developer in Colombia.">
+<meta name="twitter:image" content="https://sebherr.netlify.app/assets/images/og-card.png">
+<script>(function () {
+  var q = new URLSearchParams(location.search).get('motion'), mode, source;
+  if (q === 'calm' || q === 'full') { mode = q; source = 'url'; }
+  else {
+    try { var v = localStorage.getItem('p2d-motion'); if (v === 'calm' || v === 'full') { mode = v; source = 'saved'; } } catch (e) {}
+    if (!mode) { source = 'OS'; mode = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full'; }
+  }
+  if (mode === 'calm') document.documentElement.classList.add('motion-calm');
+  window.__motion = { mode: mode, source: source };
+  try {
+    if (!document.documentElement.classList.contains('motion-calm') && !sessionStorage.getItem('cv-anim')) {
+      sessionStorage.setItem('cv-anim', '1');
+      document.documentElement.classList.add('cv-anim');
+    }
+  } catch (e) {}
+})();</script>
+<link rel="stylesheet" href="../css/resume.css">
 </head>
 <body>
-    <button class="download-btn no-print" onclick="downloadPDF()">Download as PDF</button>
-    <a class="lang-link no-print" href="./spanish.html">Versión en español</a>
-
-    <div class="header">
-        <h1>Sebastian Herrera Claro</h1>
-        <h2>Junior Developer</h2>
-        <div class="contact-info">
-            Email: sebastianherrerajr@gmail.com • Phone: +57 (318) 802-2279<br>
-            Location: Cartagena de Indias, Colombia<br>
-            LinkedIn: linkedin.com/in/sebastian-herrera-claro-23a0af/<br>
-            Portfolio: <a href="https://sebherr.netlify.app">sebherr.netlify.app</a> • GitHub: <a href="https://github.com/soushiki">github.com/soushiki</a>
-        </div>
+<nav class="cv-bar no-print" aria-label="Resume">
+  <a href="../../index.html">← Portfolio</a>
+  <span class="cv-bar-right">
+    <a href="./spanish.html" lang="es" hreflang="es">Español</a>
+    <a href="../resume/Sebastian-Herrera-resume-en.pdf" download>Download PDF</a>
+  </span>
+</nav>
+<div class="cv-intro" aria-hidden="true"><div class="cv-folder-back"></div><div class="cv-sheet"></div><div class="cv-folder-front"></div></div>
+<main class="page">
+  <header>
+    <h1>Sebastian Herrera Claro</h1>
+    <div class="role">Junior Frontend / Full-Stack Developer</div>
+    <div class="contact">
+      <span>Cartagena, Colombia  ·  Remote</span>
+      <a href="mailto:sebastianherrerajr@gmail.com">sebastianherrerajr@gmail.com</a>
+      <a href="tel:+573188022279">+57 318 802 2279</a>
+      <a href="https://github.com/soushiki">github.com/soushiki</a>
+      <a href="https://sebherr.netlify.app/">sebherr.netlify.app</a>
+      <a href="https://www.linkedin.com/in/sebastian-herrera-claro-23a0af/">LinkedIn</a>
     </div>
+  </header>
 
-    <div class="section">
-        <div class="section-title">Professional Summary</div>
-        <p class="summary-text">
-            Systems Engineer and React developer who builds practical tools for real workflows: a browser-only document anonymizer for safe AI use, a medical-forms app shipped to web and Android, and a local-AI bookkeeping template that turns receipt photos into a balanced ledger. Professional frontend experience in UI/UX and React, now extending into Python backends, OCR and local AI models, and mobile packaging. Works with tests, documented architecture decisions and pinned, audited dependencies.
-        </p>
-    </div>
+  <h2>Summary</h2>
+  <p>Systems engineer and frontend developer who builds web apps for real, everyday problems. React is my main tool. I've also built a Spring Boot + PostgreSQL API with an Angular client, and Python tools for document processing. I write tests for what I ship, keep the code organized and pay close attention to detail. I work well asynchronously and in writing.</p>
 
-    <div class="section">
-        <div class="section-title">Professional Experience</div>
-        
-        <div class="subsection">
-            <div class="job-header">
-                <div>
-                    <div class="job-title">Frontend Developer</div>
-                    <div class="company">Tecnologías y Desarrollo Global, Cartagena, Colombia</div>
-                </div>
-                <div class="date">July – December 2024</div>
-            </div>
-            <ul class="description">
-                <li>Designed comprehensive UI/UX interfaces for Project SIMARUBA, creating user-centered design solutions and wireframes</li>
-                <li>Debugged and resolved critical issues on WordPress-based website, improving site performance and user experience</li>
-                <li>Developed early React.js implementations for frontend architecture, transitioning legacy systems to modern component-based structure</li>
-                <li>Collaborated with development team to establish design standards and implement responsive web design principles</li>
-            </ul>
-        </div>
-    </div>
+  <h2>Projects</h2>
 
-    <div class="section">
-        <div class="section-title">Technical Skills</div>
-        <div class="skills-grid">
-            <div class="skill-category">
-                <strong>Frontend Development:</strong>
-                <span class="skill-list">React.js, JavaScript ES6+, HTML5, CSS3, TailwindCSS, TypeScript, Bootstrap, Responsive Design, Component Architecture</span>
-            </div>
-            <div class="skill-category">
-                <strong>UI/UX Design:</strong>
-                <span class="skill-list">User Interface Design, User Experience Design, Wireframing, Prototyping, Design Systems</span>
-            </div>
-            <div class="skill-category">
-                <strong>Tools & Technologies:</strong>
-                <span class="skill-list">Git, GitHub Actions, npm, Vite, Vitest, RESTful APIs, Node.js, Flask, NextJS, Capacitor (Android), jsPDF, Ollama / OCR, Prisma, Firebase, Docker, MySQL, PostgreSQL, MongoDB, WordPress</span>
-            </div>
-            <div class="skill-category">
-                <strong>Programming Languages:</strong>
-                <span class="skill-list">JavaScript, Python, Java, C++, C#, TypeScript</span>
-            </div>
-            <div class="skill-category">
-                <strong>Development Practices:</strong>
-                <span class="skill-list">Version Control, Agile Methodologies, API Integration, Asynchronous Programming, Mobile-First Design</span>
-            </div>
-            <div class="skill-category">
-                <strong>Software:</strong>
-                <span class="skill-list">Microsoft Office Suite, CRM Systems, Google Classroom API</span>
-            </div>
-        </div>
-    </div>
+  <div class="proj">
+    <div class="head"><h3>Minoscreto: document anonymizer for AI</h3>
+      <span class="links"><a href="https://minoscreto.netlify.app/">Live</a>  ·  <a href="https://github.com/soushiki/minoscreto">Code</a></span></div>
+    <div class="stack">React  ·  Vite  ·  Vitest  ·  Web Workers  ·  .docx / pdf.js</div>
+    <ul>
+      <li>Replaces names, IDs and addresses in Word and PDF files before they're pasted into an AI, then restores the real names in the answer. Everything runs in the browser, so the document never leaves the computer.</li>
+      <li>MVVM structure: pure detection logic with no React, view-model hooks with a reducer for state, and presentation-only components. Heavy detection runs in a Web Worker to keep the UI responsive.</li>
+      <li>276 automated tests in 16 test files (Vitest) covering detection rules, .docx and PDF output and the UI. Ships as one self-contained HTML file.</li>
+    </ul>
+  </div>
 
-    <div class="section">
-        <div class="section-title">Languages</div>
-        <div class="languages-grid">
-            <div class="language-item">
-                <span class="language-name">Spanish</span>
-                <span class="language-level">Native</span>
-            </div>
-            <div class="language-item">
-                <span class="language-name">English</span>
-                <span class="language-level">C2 (Proficient)</span>
-            </div>
-        </div>
-    </div>
+  <div class="proj">
+    <div class="head"><h3>Formato Médico: physician's forms app</h3></div>
+    <div class="stack">React  ·  jsPDF  ·  Capacitor  ·  Android</div>
+    <ul>
+      <li>Fills a doctor's lab orders, prescriptions and certificates as PDFs that match the printed forms exactly, with an offline ICD-10 diagnosis search.</li>
+      <li>One React codebase for the web and an Android app (Capacitor), built from the doctor's own feedback.</li>
+    </ul>
+  </div>
 
-    <div class="section">
-        <div class="section-title">Projects</div>
-        
-        <div class="subsection">
-            <div class="project-header">
-                <div>
-                    <div class="project-title">Minoscreto - Document Anonymizer for AI</div>
-                    <div class="company">React 19, Vite, Vitest, pdf.js, JSZip</div>
-                </div>
-                <div class="date"><a href="https://minoscreto.netlify.app/">Live</a> • <a href="https://sebherr.netlify.app/public/html/minoscreto.html">Case study</a></div>
-            </div>
-            <ul class="description">
-                <li>Replaces names and sensitive entities in Word and PDF documents before they go to an AI tool, then restores the real names in the AI's answer, entirely in the browser with no uploads</li>
-                <li>MVVM architecture (pure model logic, view-model hooks, presentational views) with Vitest and Testing Library tests, shipped as a single self-contained HTML file</li>
-            </ul>
-        </div>
+  <div class="proj">
+    <div class="head"><h3>Stockroom: inventory and accounting prototype</h3></div>
+    <div class="stack">Java  ·  Spring Boot  ·  JPA  ·  PostgreSQL  ·  Angular  ·  Docker Compose</div>
+    <ul>
+      <li>REST API in Spring Boot with JPA and input validation over PostgreSQL, plus an Angular client, run with Docker Compose.</li>
+    </ul>
+  </div>
 
-        <div class="subsection">
-            <div class="project-header">
-                <div>
-                    <div class="project-title">Formato Médico - Medical Forms App (Web + Android)</div>
-                    <div class="company">React, Vite, jsPDF, Capacitor, GitHub Actions</div>
-                </div>
-                <div class="date"><a href="https://sebherr.netlify.app/public/html/formato-medico.html">Case study</a></div>
-            </div>
-            <ul class="description">
-                <li>Generates a physician's lab orders, prescriptions, certificates, sick-leave and imaging forms as PDFs that match the original printed layout, ready to print or share by WhatsApp</li>
-                <li>Bundled an offline ICD-10 search (~10,700 codes in Spanish), because the public lookup site offers no API, and packaged the same React codebase as an Android APK built by CI on every push</li>
-            </ul>
-        </div>
+  <div class="proj">
+    <div class="head"><h3>Ingresos App: restaurant bookkeeping from receipts</h3>
+      <span class="links"><a href="https://sebherr.netlify.app/public/html/ingresos.html">Case study</a></span></div>
+    <div class="stack">Python  ·  Flask  ·  OCR  ·  local vision model (Ollama)  ·  Excel export</div>
+    <ul>
+      <li>Local web app that reads photos and PDFs of a restaurant's receipts and POS cash-closing reports with OCR and a local vision model, builds the day's accounting ledger and exports it to Excel for the accountant.</li>
+      <li>Cross-checks the POS closing report against the receipts and flags exactly which receipt is missing. A regression harness against hand-checked data cut the error on validated receipts from 12.2% to 3.4%.</li>
+    </ul>
+  </div>
 
-        <div class="subsection">
-            <div class="project-header">
-                <div>
-                    <div class="project-title">Ingresos App - Local-AI Bookkeeping Template for Restaurants</div>
-                    <div class="company">Python, Flask, Ollama (Qwen2.5-VL), Tesseract, PyMuPDF, openpyxl, Pyodide</div>
-                </div>
-                <div class="date"><a href="https://sebherr.netlify.app/public/html/ingresos.html">Case study</a> • <a href="https://github.com/soushiki/ingresos-app">Code</a></div>
-            </div>
-            <ul class="description">
-                <li>Reads photos and PDFs of POS closings, receipts and invoices with a local vision model and OCR, then produces balanced double-entry ledger entries and a monthly Excel workbook with formulas</li>
-                <li>Reconciles the POS closing against the receipts to name any missing document. Backed by 30 automated test suites, attack tests, audited dependencies and 28 architecture decision records</li>
-            </ul>
-        </div>
+  <div class="proj">
+    <div class="head"><h3>API tests and data pipelines</h3>
+      <span class="links"><a href="https://github.com/soushiki/api-tests-nyc311">API tests</a>  ·  <a href="https://github.com/soushiki/secop-bolivar">SECOP pipeline</a></span></div>
+    <div class="stack">Python  ·  pytest  ·  JSON Schema  ·  pandas  ·  SQL  ·  GitHub Actions</div>
+    <ul>
+      <li>44 automated tests and a written test plan for New York City's 311 open-data API (response contract, filters, paging, bad requests), run by GitHub Actions on every change and every morning.</li>
+      <li>Python and SQL pipeline over 102,146 public contracts from Bolívar (2022–2025) with a logged cleaning rule for each fix; found that 13.7% of contracts grow in value, not the 2.1% the official label shows.</li>
+    </ul>
+  </div>
 
-        <div class="subsection">
-            <div class="project-header">
-                <div>
-                    <div class="project-title">React &amp; API Applications</div>
-                    <div class="company">React, Redux Toolkit, Next.js, Firebase, Three.js, TailwindCSS</div>
-                </div>
-                <div class="date"><a href="https://sebherr.netlify.app/#more">Portfolio</a></div>
-            </div>
-            <ul class="description">
-                <li>Reddit client with Redux Toolkit, Spotify playlist builder, Markdown notes app with Next.js and Firebase, NASA APOD viewer, gym routine generator, and a 3D driving portfolio with Three.js and Rapier physics</li>
-                <li>Also: a <a href="https://soushiki.github.io/data-science/">data science portfolio</a> (forecasting, A/B testing, machine learning on live public data)</li>
-            </ul>
-        </div>
-    </div>
+  <div class="proj">
+    <div class="head"><h3>Smaller React apps</h3>
+      <span class="links"><a href="https://protorest.netlify.app/">Restaurant site</a>  ·  <a href="https://apod-nasa-herrera.netlify.app/">NASA APOD</a>  ·  <a href="https://davincidiary.netlify.app/">Notes</a></span></div>
+    <ul>
+      <li>Restaurant landing page, Markdown notes app (Firebase auth), NASA APOD client, Spotify and Reddit (Redux) clients, with Next.js and Tailwind.</li>
+    </ul>
+  </div>
 
-    <div class="section">
-        <div class="section-title">Education</div>
-        <div class="subsection">
-            <div class="education-header">
-                <div>
-                    <div class="degree">Bachelor of Science in Systems Engineering</div>
-                    <div class="university">Universidad de Cartagena, Cartagena, Colombia</div>
-                </div>
-                <div class="date">March 2019 – March 2025</div>
-            </div>
-            <p><strong>Relevant Coursework:</strong> Web Development, Software Engineering, Database Management, Object-Oriented Programming, Data Structures and Algorithms</p>
-        </div>
-    </div>
+  <h2>Skills</h2>
+  <div class="skills">
+    <b>Frontend</b><span>React, JavaScript, HTML, CSS, responsive design, Vite, Next.js, Redux, Tailwind, Angular (basic)</span>
+    <b>Backend</b><span>Node.js, Java (Spring Boot, JPA), Python, REST APIs</span>
+    <b>Data</b><span>PostgreSQL, MySQL, MongoDB, Firebase</span>
+    <b>Testing &amp; tools</b><span>Vitest, pytest, unit, UI and API tests, Git/GitHub, GitHub Actions, Docker Compose, Netlify</span>
+    <b>Languages</b><span>Spanish (native)  ·  English (C2)</span>
+  </div>
 
-    <div class="section">
-        <div class="section-title">Certifications</div>
-        <div class="subsection">
-            <div class="education-header">
-                <div>
-                    <div class="degree">Responsive Web Design</div>
-                    <div class="university">freeCodeCamp</div>
-                </div>
-            </div>
-        </div>
-        <div class="subsection">
-            <div class="education-header">
-                <div>
-                    <div class="degree">Legacy JavaScript Algorithms and Data Structures</div>
-                    <div class="university">freeCodeCamp</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <div class="section-title">Key Qualifications</div>
-        <div class="qualifications">
-            <ul>
-                <li><strong>React Development:</strong> Experience building component-based user interfaces with modern React.js practices</li>
-                <li><strong>JavaScript Proficiency:</strong> Strong foundation in ES6+ features, asynchronous programming, and DOM manipulation</li>
-                <li><strong>UI/UX Design:</strong> Demonstrated ability to create user-centered designs and implement design systems</li>
-                <li><strong>API Integration:</strong> Hands-on experience with RESTful APIs and third-party service integration</li>
-                <li><strong>Version Control:</strong> Proficient in Git workflows and collaborative development practices</li>
-                <li><strong>Responsive Design:</strong> Expertise in creating mobile-first, cross-browser compatible web applications</li>
-                <li><strong>Problem Solving:</strong> Demonstrated ability to debug complex issues and implement efficient technical solutions</li>
-            </ul>
-        </div>
-    </div>
-
-    <script>
-        function downloadPDF() {
-            // Hide the download button before printing
-            const btn = document.querySelector('.download-btn');
-            btn.style.display = 'none';
-            
-            // Trigger print dialog
-            window.print();
-            
-            // Show the button again after a short delay
-            setTimeout(() => {
-                btn.style.display = 'block';
-            }, 1000);
-        }
-
-        // Also hide button when using Ctrl+P
-        document.addEventListener('keydown', function(e) {
-            if (e.ctrlKey && e.key === 'p') {
-                const btn = document.querySelector('.download-btn');
-                btn.style.display = 'none';
-                setTimeout(() => {
-                    btn.style.display = 'block';
-                }, 1000);
-            }
-        });
-    </script>
+  <h2>Education</h2>
+  <div class="edu">
+    <div><b>Systems Engineering</b>  ·  Universidad de Cartagena</div>
+    <div class="muted">Mar 2019 – Mar 2025</div>
+  </div>
+</main>
 </body>
 </html>

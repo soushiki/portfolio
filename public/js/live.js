@@ -78,7 +78,7 @@
       else if (run.conclusion === 'failure') { icon.className = 'fa-solid fa-circle-xmark'; label = t('checks.fail', 'Failed'); }
       else { icon.className = 'fa-solid fa-circle-minus'; label = t('checks.other', 'Did not finish'); }
       status.appendChild(icon);
-      status.appendChild(document.createTextNode(' ' + label + ' · ' + relTime(run.updated_at)));
+      status.appendChild(document.createTextNode(' ' + label + '  ·  ' + relTime(run.updated_at)));
       var url = typeof run.html_url === 'string' && run.html_url.indexOf(GH) === 0
         ? run.html_url : GH + OWNER + '/' + repo + '/actions';
       link.setAttribute('href', url);

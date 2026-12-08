@@ -321,8 +321,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: bala
 .chip.lost { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
 .card h2 { font-size: 1.6rem; margin-top: .3rem; }
 .card .power { margin: .35rem 0 0; font-weight: 900; color: var(--accent-deep); }
-html[lang="es"] .card .power::before { content: "Poder · "; }
-.card .power::before { content: "Power · "; color: var(--ink-soft); font-weight: 700; }
+html[lang="es"] .card .power::before { content: "Poder  ·  "; }
+.card .power::before { content: "Power  ·  "; color: var(--ink-soft); font-weight: 700; }
 .card .desc { margin: .35rem auto 0; color: var(--ink-soft); font-weight: 700; font-size: .92rem; line-height: 1.5; max-width: 30ch; }
 .new { position: absolute; top: -.9rem; right: -.6rem; z-index: 4; background: var(--accent); color: #fff; font-family: var(--font-display); font-size: .85rem; padding: .3rem .7rem; border-radius: 999px; border: 3px solid var(--machine-dark); transform: rotate(10deg); animation: starPop .4s cubic-bezier(.2,1.8,.4,1) .9s both; }
 .dupe { position: absolute; top: -.8rem; right: -.4rem; z-index: 4; background: var(--surface-2); color: var(--ink); font-weight: 900; font-size: .78rem; padding: .25rem .6rem; border-radius: 999px; border: 3px solid var(--machine-dark); }
@@ -573,7 +573,7 @@ html[lang="es"] .card .power::before { content: "Poder · "; }
     <section class="panel stage" aria-labelledby="bannerTitle">
       <span class="banner-tag" data-i18n="banner.tag">Limited banner</span>
       <h2 id="bannerTitle" data-i18n="banner.h">Royal Garden</h2>
-      <p class="sub" data-i18n="banner.sub">Rate-up: Princess Marshmallow ★5 · Fern and Nebula ★4</p>
+      <p class="sub" data-i18n="banner.sub">Rate-up: Princess Marshmallow ★5  ·  Fern and Nebula ★4</p>
 
       <div class="machine-row">
         <button class="featured left" id="featL" type="button" data-pet aria-label="Pet Fern" data-i18n-attr="aria-label:pet.fern"></button>
@@ -671,7 +671,7 @@ window.MEOW_CLIPS = [{"len":0.83,"data":"UklGRuRnAABXQVZFZm10IBAAAAABAAEAgD4AAAB
   "fish": "Premios de pescado",
   "banner.tag": "Banner limitado",
   "banner.h": "Jardín Real",
-  "banner.sub": "Rate-up: Princess Marshmallow ★5 · Fern y Nebula ★4",
+  "banner.sub": "Rate-up: Princess Marshmallow ★5  ·  Fern y Nebula ★4",
   "pet.fern": "Acariciar a Fern",
   "pet.marsh": "Acariciar a Princess Marshmallow",
   "plate": "CÁPSULAS<br>GATUNAS",
@@ -1343,7 +1343,7 @@ window.MEOW_CLIPS = [{"len":0.83,"data":"UklGRuRnAABXQVZFZm10IBAAAAABAAEAgD4AAAB
     const tags = [];
     tags.push(state.guar5 ? `<span class="tag good">${tr("Next ★5: Marshmallow guaranteed", "Próximo ★5: Marshmallow garantizada")}</span>` : `<span class="tag">${tr("Next ★5: 50/50", "Próximo ★5: 50/50")}</span>`);
     if (state.guar4) tags.push(`<span class="tag good">${tr("Next ★4: rate-up guaranteed", "Próximo ★4: rate-up garantizado")}</span>`);
-    tags.push(`<span class="tag${next5 > BASE5 ? " hot" : ""}">${tr("★5 chance next pull", "Probabilidad de ★5 en la próxima tirada")}: ${(next5 * 100).toFixed(1)}%${next5 > BASE5 && next5 < 1 ? tr(" · soft pity", " · pity suave") : ""}</span>`);
+    tags.push(`<span class="tag${next5 > BASE5 ? " hot" : ""}">${tr("★5 chance next pull", "Probabilidad de ★5 en la próxima tirada")}: ${(next5 * 100).toFixed(1)}%${next5 > BASE5 && next5 < 1 ? tr("  ·  soft pity", "  ·  pity suave") : ""}</span>`);
     el.pityTags.innerHTML = tags.join("");
   }
 
@@ -1392,7 +1392,7 @@ window.MEOW_CLIPS = [{"len":0.83,"data":"UklGRuRnAABXQVZFZm10IBAAAAABAAEAgD4AAAB
     const now = Date.now(), amt = jarAmount(now);
     el.jarFill.style.height = (amt / JAR_CAP * 100) + "%";
     el.jarAmount.textContent = amt >= JAR_CAP ? tr(`Jar full: ${amt.toLocaleString()} treats`, `Frasco lleno: ${amt.toLocaleString()} premios`) : tr(`${amt.toLocaleString()} treats in the jar`, `${amt.toLocaleString()} premios en el frasco`);
-    el.jarNext.textContent = amt >= JAR_CAP ? tr("Collect it so it can refill", "Recógelos para que se vuelva a llenar") : tr(`+${JAR_STEP} in ${fmt(JAR_EVERY - (now - state.jarAt) % JAR_EVERY)} · holds ${JAR_CAP.toLocaleString()}`, `+${JAR_STEP} en ${fmt(JAR_EVERY - (now - state.jarAt) % JAR_EVERY)} · capacidad ${JAR_CAP.toLocaleString()}`);
+    el.jarNext.textContent = amt >= JAR_CAP ? tr("Collect it so it can refill", "Recógelos para que se vuelva a llenar") : tr(`+${JAR_STEP} in ${fmt(JAR_EVERY - (now - state.jarAt) % JAR_EVERY)}  ·  holds ${JAR_CAP.toLocaleString()}`, `+${JAR_STEP} en ${fmt(JAR_EVERY - (now - state.jarAt) % JAR_EVERY)}  ·  capacidad ${JAR_CAP.toLocaleString()}`);
     el.jarBtn.disabled = amt === 0;
     el.jarBtn.textContent = amt ? tr(`Collect ${amt.toLocaleString()}`, `Recoger ${amt.toLocaleString()}`) : tr("Collect", "Recoger");
     const mid = new Date(); mid.setHours(24, 0, 0, 0);
@@ -1412,7 +1412,7 @@ window.MEOW_CLIPS = [{"len":0.83,"data":"UklGRuRnAABXQVZFZm10IBAAAAABAAEAgD4AAAB
     clearTimeout(toast.t); toast.t = setTimeout(() => el.toast.hidden = true, 3000);
   }
   function bumpTreats() { const p = el.treats.parentElement; p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); }
-  function addTreats(n, why) { state.treats += n; save(); render(); bumpTreats(); sfx.coin(); toast(tr(`+${n.toLocaleString()} treats · ${why}`, `+${n.toLocaleString()} premios · ${why}`)); }
+  function addTreats(n, why) { state.treats += n; save(); render(); bumpTreats(); sfx.coin(); toast(tr(`+${n.toLocaleString()} treats  ·  ${why}`, `+${n.toLocaleString()} premios  ·  ${why}`)); }
 
   // ---------- particles ----------
   function burst(color, count = 26, shape = "dot", origin, spread = 1) {
@@ -1514,7 +1514,7 @@ window.MEOW_CLIPS = [{"len":0.83,"data":"UklGRuRnAABXQVZFZm10IBAAAAABAAEAgD4AAAB
     if (!res.tag) return "";
     if (res.tag === "won") return `<span class="chip rateup">${tr("Rate-up!", "¡Rate-up!")}</span>`;
     if (res.tag === "guaranteed") return `<span class="chip rateup">${tr("Guaranteed rate-up", "Rate-up garantizado")}</span>`;
-    return `<span class="chip lost">${tr("Off-banner", "Fuera del banner")} · ${tr(`next ★${res.cat.r} guaranteed`, `próximo ★${res.cat.r} garantizado`)}</span>`;
+    return `<span class="chip lost">${tr("Off-banner", "Fuera del banner")}  ·  ${tr(`next ★${res.cat.r} guaranteed`, `próximo ★${res.cat.r} garantizado`)}</span>`;
   }
 
   function cardHTML(res, { badge = true } = {}) {

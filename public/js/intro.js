@@ -95,7 +95,7 @@
   var coarse = window.matchMedia('(pointer: coarse) and (min-height: 501px)');
   // Touch snap zone: html.snap-intro while the #projects top is at or below the nav (CSS mandatory snap is on
   // only then, inside the coarse media query). Below it the page scrolls freely, like the mouse slider.
-  var projEl = document.getElementById('projects'), hold = false, holdTimer = 0, snapRaf = 0;
+  var projEl = document.getElementById('projects'), hashFix = null, hold = false, holdTimer = 0, snapRaf = 0;
   function syncSnap() {
     if (!projEl) return;
     root.classList.toggle('snap-intro', !hold && projEl.getBoundingClientRect().top >= navH() - 1);
@@ -103,7 +103,7 @@
   // An in-page link, a hash change or a page loaded with a hash may scroll past #projects: with mandatory snap on,
   // the browser would stop that scroll at a snap point. Hold snapping off until the scroll ends: scrollend, or
   // 250 ms without a scroll event (WebKit has no scrollend); 1.5 s if no scroll starts (from load for a hash URL).
-  function release() { if (!hold) return; hold = false; clearTimeout(holdTimer); syncSnap(); }
+  function release() { if (!hold) return; hold = false; clearTimeout(holdTimer); syncSnap(); if (hashFix) hashFix(); }
   function holdSnap() {
     hold = true; root.classList.remove('snap-intro');
     clearTimeout(holdTimer); holdTimer = setTimeout(release, 1500);
@@ -118,6 +118,22 @@
     if (document.readyState !== 'complete') window.addEventListener('load', function () {
       if (hold) { clearTimeout(holdTimer); holdTimer = setTimeout(release, 1500); }
     }, { once: true });
+    // The browser's own smooth scroll to the hash starts before load; layout above the target (fonts, the info
+    // line) can still change while it runs, so it may stop a few px off. Each time the hash scroll comes to rest
+    // in the first 4 s, check the target and jump to it again, unless the visitor has scrolled on their own.
+    var moved = false, hashUntil = performance.now() + 4000, markMoved = function () { moved = true; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { window.addEventListener(t, markMoved, { once: true, passive: true }); });
+    hashFix = function () {
+      if (moved || performance.now() > hashUntil) { hashFix = null; return; }
+      var t = null;
+      try { t = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (err) { t = null; }
+      if (!t) { hashFix = null; return; }
+      var want = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+      var max = root.scrollHeight - innerHeight;
+      if (Math.abs(t.getBoundingClientRect().top - want) <= 1 || scrollY >= max - 1) return;
+      holdSnap();
+      t.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
   }
   window.addEventListener('scroll', function () {
     if (hold) { clearTimeout(holdTimer); holdTimer = setTimeout(release, 250); return; }

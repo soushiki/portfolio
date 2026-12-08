@@ -78,7 +78,7 @@
     v.className = 'sort-verdict ' + (ok ? 'ok' : 'no');
     v.style.margin = '0';
     v.textContent = (ok ? '✓ ' + s.right : '✗ ' + s.wrong) +
-      (ok ? '' : ' · ' + s.yourAns + s[picked]);
+      (ok ? '' : '  ·  ' + s.yourAns + s[picked]);
     var r = document.createElement('p');
     r.style.margin = '.25rem 0 0';
     r.textContent = s.rule + s[ans];
