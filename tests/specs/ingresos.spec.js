@@ -16,7 +16,7 @@ test('2 es: measured section in Spanish', async ({ page }) => {
   await page.goto(URL + '?lang=es&motion=calm', { waitUntil: 'load' });
   const s = page.locator('#measured');
   expect(await s.locator('h2').innerText()).toBe('Medido, y lo que falló');
-  expect(await s.locator('table.cs-table').first().innerText()).toContain('12,2 %');
+  expect(await s.locator('table.cs-table').first().innerText()).toContain('12,2 %');
 });
 
 test('3 no sideways scroll', async ({ page }) => {
