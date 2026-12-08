@@ -59,7 +59,7 @@ for (const p of PAGES) {
     expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(true);
     await expect(page.locator('.cv-intro')).toHaveCount(0);
     expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).animationName)).toBe('cv-drop');
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1800);
     expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
     const ops = await page.locator('.page > *').evaluateAll((a) => a.map((e) => getComputedStyle(e).opacity));
     expect(ops.every((o) => o === '1')).toBe(true);

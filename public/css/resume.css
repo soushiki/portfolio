@@ -59,10 +59,12 @@ li{margin:2px 0}
 .page>*{--i:9}
 .page>:nth-child(1){--i:0}.page>:nth-child(2){--i:1}.page>:nth-child(3){--i:2}.page>:nth-child(4){--i:3}.page>:nth-child(5){--i:4}
 .page>:nth-child(6){--i:5}.page>:nth-child(7){--i:6}.page>:nth-child(8){--i:7}.page>:nth-child(9){--i:8}
-html.cv-anim .page{animation:cv-drop 500ms cubic-bezier(.2,.8,.2,1) both}
-html.cv-anim .page::after{animation:cv-fade 500ms cubic-bezier(.2,.8,.2,1) both}
-html.cv-anim .page>*{animation:cv-rise 350ms cubic-bezier(.2,.8,.2,1) calc(300ms + var(--i) * 60ms) both}
-@keyframes cv-drop{from{transform:translateY(-32px) scale(.985)}to{transform:none}}
+html.cv-anim{overflow-x:clip}
+html.cv-anim .page{animation:cv-drop 750ms cubic-bezier(.22,1,.36,1) both}
+html.cv-anim .page::after{animation:cv-fade 750ms cubic-bezier(.22,1,.36,1) both}
+html.cv-anim .page>*{animation:cv-rise 350ms cubic-bezier(.2,.8,.2,1) calc(650ms + var(--i) * 45ms) both}
+/* starts lifted by its own height and tilted, so only one corner shows at the top */
+@keyframes cv-drop{from{transform:translateY(-100%) rotate(-4deg)}to{transform:none}}
 @keyframes cv-fade{from{opacity:0}to{opacity:1}}
 /* text starts at .1, not 0: Chrome does not count opacity-0 paints for LCP */
 @keyframes cv-rise{from{opacity:.1;transform:translateY(8px)}to{opacity:1;transform:none}}
