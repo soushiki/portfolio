@@ -542,7 +542,6 @@ html { scroll-padding-top: var(--nav-h); scroll-behavior: smooth; } /* intro.js 
     .panel { padding: var(--s4) var(--s3); min-height: calc(100svh - var(--nav-h)); justify-content: center; }
     .panel-who { align-items: flex-start; text-align: left; }
     .panel-who h1 { font-size: clamp(1.4rem, 6.6vw, 1.9rem); line-height: 1.1; margin-bottom: var(--s2); }
-    html[lang="es"] .panel-who h1 { font-size: clamp(1.25rem, 5.8vw, 1.7rem); }
     .panel-who .lead { margin: 0 0 var(--s3); }
     .panel-who .eyebrow { gap: var(--s2); }
     .panel-who .avatar { display: block; width: 40px; height: 40px; }
@@ -610,7 +609,6 @@ html:not(.js) .dots { display: none; }
   .who-head { justify-content: flex-start; gap: var(--s2, 12px); margin-bottom: var(--s2, 12px); }
   .who-head .avatar { width: 44px; height: 44px; }
   .panel-who h1.who-name { font-size: clamp(1.7rem, 8vw, 2.2rem); }
-  html[lang="es"] .panel-who h1.who-name { font-size: clamp(1.6rem, 7.4vw, 2.1rem); }
   .panel-who h2.who-role { font-size: clamp(1.05rem, 4.6vw, 1.25rem); margin-bottom: var(--s2, 12px); }
   .panel-who .lead { margin-bottom: var(--s3, 16px); }
 }

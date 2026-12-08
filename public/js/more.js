@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var SEL = ['.card-body > p', '.drive-cta p', '.contact > p', '.skills-proof', '.earlier-list li > span:not(.earlier-links)',
-    '.offer p', '.example p', '.steps span', '.contact-box > p', '.section-sub', '.promise', '.lead',
+    '.offer p', '.example p', '.steps span', '.contact-box > p', '.section-sub', '.promise', '.lead:not([data-i18n-sized])',
     '.demo-step > p', '.demo-why', '.cs-hero .lead'].join(',');
   var mq = window.matchMedia('(max-width: 600px), (max-height: 500px) and (max-width: 900px)');
   var lastW = -1, n = 0, timer;

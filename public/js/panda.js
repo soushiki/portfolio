@@ -12,20 +12,10 @@
 
   // Both languages sit hidden in the same grid cell as the visible text, so a language switch never changes the height.
   var ES = window.I18N_ES || {};
-  function ghosts(sel, texts) {
-    var p = tile.querySelector(sel);
-    if (!p) return;
-    texts.forEach(function (t) {
-      if (!t) return;
-      var g = document.createElement('span');
-      g.className = 'size-ghost';
-      g.setAttribute('aria-hidden', 'true');
-      g.textContent = t;
-      p.appendChild(g);
-    });
+  if (window.I18N && window.I18N.ghosts) {
+    window.I18N.ghosts(tile.querySelector('.tile-sub.tile-sized'), ['One of my 13 cats, as a tiny game. His meters empty in real time: food in 6 hours, like his real feeding times.', ES['pet.sub']]);
+    window.I18N.ghosts(tile.querySelector('.tile-foot.tile-sized'), ['The real Panda: 2 years old, rescued at 3 days old. Lazy, playful and cuddly, and he loves being brushed. Find all 13 cats in the 3D tour', (ES['pet.fact'] || '') + ' ' + (ES['pet.link'] || '')]);
   }
-  ghosts('.tile-sub.tile-sized', ['One of my 13 cats, as a tiny game. His meters empty in real time: food in 6 hours, like his real feeding times.', ES['pet.sub']]);
-  ghosts('.tile-foot.tile-sized', ['The real Panda: 2 years old, rescued at 3 days old. Lazy, playful and cuddly, and he loves being brushed. Find all 13 cats in the 3D tour', (ES['pet.fact'] || '') + ' ' + (ES['pet.link'] || '')]);
 
   var H = 3600 * 1000;
   var DECAY = { food: 6 * H, fun: 4 * H, brush: 12 * H };

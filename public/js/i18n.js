@@ -1,7 +1,7 @@
 /* Tiny dependency-free i18n helper. English = the page's original markup.
    Spanish dictionary: window.I18N_ES = { key: "texto" }.
    Attributes: data-i18n (textContent), data-i18n-html (innerHTML, authored strings only),
-   data-i18n-attr="aria-label:key;href:key2". Keys "meta.title" / "meta.description" update <title>/meta. */
+   data-i18n-attr="aria-label:key;href:key2". data-i18n-sized (on a .tile-sized cell): adds hidden EN+ES copies of its child [data-i18n] text so the cell height never changes on a language switch. Keys "meta.title" / "meta.description" update <title>/meta. */
 (function () {
   'use strict';
   var dict = window.I18N_ES || {};
@@ -119,8 +119,25 @@
     apply();
   }
 
+  // Both languages sit hidden in the same grid cell as the visible text, so a language switch never changes the height.
+  function ghosts(cell, texts) {
+    if (!cell) return;
+    texts.forEach(function (t) {
+      if (!t) return;
+      var g = document.createElement('span');
+      g.className = 'size-ghost';
+      g.setAttribute('aria-hidden', 'true');
+      g.textContent = t;
+      cell.appendChild(g);
+    });
+  }
+
   function init() {
     document.querySelectorAll('[data-lang-toggle]').forEach(function (h) { h.appendChild(makeToggle()); });
+    document.querySelectorAll('[data-i18n-sized]').forEach(function (cell) {
+      var s = cell.querySelector('[data-i18n]');
+      if (s) ghosts(cell, [s.textContent, dict[s.getAttribute('data-i18n')]]);
+    });
     apply();
   }
 
@@ -129,6 +146,7 @@
     t: function (key, fallback) { return lang === 'es' && dict[key] !== undefined ? dict[key] : fallback; },
     set: set,
     apply: apply,
+    ghosts: ghosts,
     onChange: function (fn) { listeners.push(fn); }
   };
 

@@ -243,3 +243,22 @@ for (const lang of ['en', 'es']) {
     expect(txt).not.toMatch(/client|cliente/i);
   });
 }
+
+for (const [w, h] of [[360, 640], [900, 700], [1280, 800]]) {
+  test(`hero no shift on language switch @ ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/index.html?lang=en&motion=calm', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const read = () => page.evaluate(() => ['#intro .who-head', '#intro .who-role', '#intro .lead', '#intro .hero-actions']
+      .flatMap((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.height]; }));
+    const en = await read();
+    await page.evaluate(() => window.I18N.set('es'));
+    await page.waitForTimeout(100);
+    const es = await read();
+    en.forEach((v, i) => expect(Math.abs(v - es[i])).toBeLessThanOrEqual(0.5));
+    expect(await page.locator('#intro h1').innerText()).toBe('Hola, soy Sebastian Herrera');
+    const ghosts = page.locator('#intro .size-ghost');
+    expect(await ghosts.count()).toBe(6);
+    expect(await ghosts.evaluateAll((a) => a.every((e) => e.getAttribute('aria-hidden') === 'true'))).toBe(true);
+  });
+}
