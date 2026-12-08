@@ -68,6 +68,44 @@
       "c9": "Una versión web ejecuta el mismo motor de Python mediante Pyodide, verificada celda por celda contra la versión de escritorio",
       "c10": "Despliegues versionados e inmutables, con 28 decisiones de arquitectura documentadas",
       "note": "Esta es una <b>plantilla</b> pensada para adaptarse a cualquier restaurante que la necesite. Los documentos de ejemplo del repositorio son datos de prueba ilustrativos, no la contabilidad de ningún cliente.",
+      "m.h": "Medido, y lo que falló",
+      "m.p": "Probado con un conjunto fijo de 107 recibos de venta, recortados de las 20 fotos de celular más difíciles de un mes: pequeñas, borrosas y muchas veces de lado. Cada recibo se revisó a mano contra el papel. «Antes» es la primera versión, que leía cada recibo una vez. «Después» es la app de hoy, que verifica cada recibo y vuelve a leer los dudosos.",
+      "m.cap": "Resultados en los 107 recibos de prueba",
+      "m.th0": "Medida",
+      "m.th1": "Antes",
+      "m.th2": "Después",
+      "m.th3": "Meta",
+      "m.r1": "Valor equivocado que pasó todas las verificaciones",
+      "m.r1a": "11 de 90 (12,2 %)",
+      "m.r1b": "3 de 94 (3,2 %)*",
+      "m.r1g": "≤ 1 %",
+      "m.r2": "Recibos no encontrados",
+      "m.r2a": "17 de 107 (15,9 %)",
+      "m.r2b": "13 de 107 (12,1 %)",
+      "m.r2g": "≤ 2 %",
+      "m.r3": "Enviados a revisión de una persona",
+      "m.r4": "Valor del consumo leído bien",
+      "m.r4a": "92,2 %",
+      "m.r4b": "95,7 %",
+      "m.fn": "* La corrida de «después» tuvo 9 recibos equivocados. En 6 de ellos solo falló el año, leído como 2025 en vez de 2026; ahora la app toma el año de la carpeta del día, así que quedan 3. Ninguna de las dos metas se cumple todavía.",
+      "m.ecap": "Los mismos 107 recibos, distintos lectores",
+      "m.e0": "Lector",
+      "m.e1": "Recibos encontrados (de 107)",
+      "m.e2": "Dónde corre",
+      "m.q1": "Qwen2.5-VL 7B con relecturas (la app de hoy)",
+      "m.q2": "Qwen2.5-VL 7B, una lectura",
+      "m.g": "Google Cloud Vision (prueba única)",
+      "m.loc": "Local",
+      "m.cloud": "Nube",
+      "m.fh": "Lo que falló y qué cambió",
+      "m.f0": "El lector en la nube no fue mejor",
+      "m.f1": "Google Cloud Vision encontró 77 de 107 recibos y leyó bien el valor del consumo solo en el 70 % de ellos, contra el 96 % del modelo local. La app sigue siendo local, así que ningún documento sale del computador.",
+      "m.f2": "Ampliar la imagen inventa dígitos",
+      "m.f3": "Ampliar las fotos 2× con Real-ESRGAN dejó 9 recibos más completamente bien. En letra muy pequeña también dibuja trazos que no existen, así que solo vota junto a otras lecturas y nunca decide sola.",
+      "m.f4": "Las verificaciones estrictas daban falsas alarmas",
+      "m.f5": "El primer ciclo de verificación mandó 58 de 107 recibos a revisión, y 35 ya estaban bien: un segundo lector que no veía el número de recibo contaba como duda. Ahora un segundo lector ciego solo deja una nota, y las revisiones bajaron de 58 a 17.",
+      "m.f6": "Leer otra vez no encuentra un recibo que falta",
+      "m.f7": "13 recibos todavía no se encuentran, porque la hoja se corta en el lugar equivocado o el número de recibo no se puede leer. Volver a leer no lo arregla. El cierre del POS igual nombra cada recibo que falta, así que un día no se cierra con un hueco que nadie vea.",
       "stack": "Stack"
     };</script>
     <script src="../js/i18n.js" defer></script>
@@ -117,6 +155,40 @@
             <div class="cs-card"><h3 data-i18n="c6">Engineered like production software</h3><ul><li data-i18n="c7">30 automated test suites, plus attack tests (oversized files, nested archives, script injection)</li><li data-i18n="c8">Dependencies pinned and audited with pip-audit</li><li data-i18n="c9">A browser version runs the same Python engine through Pyodide, verified cell-for-cell against the desktop version</li><li data-i18n="c10">Versioned, immutable deploys, with 28 documented architecture decisions</li></ul></div>
         </div>
         <p class="cs-note" data-i18n-html="note">This is a <b>template</b> built to be adapted for any restaurant that needs it. The sample documents in the repository are illustrative test data, not a client's books.</p>
+    </section>
+
+    <section class="cs-section" id="measured">
+        <h2 class="tile-sized" data-i18n-sized><span data-i18n="m.h">Measured, and what failed</span></h2>
+        <p class="tile-sized" data-i18n-sized><span data-i18n="m.p">Tested on a fixed set of 107 sales receipts, cut from the 20 hardest phone photos of one month: small, blurry and often sideways. Each receipt was checked by hand against the paper. "Before" is the first version, which read each receipt once. "After" is the app today, which checks every receipt and reads the doubtful ones again.</span></p>
+        <table class="cs-table">
+            <caption><span class="tile-sized" data-i18n-sized><span data-i18n="m.cap">Results on the 107 test receipts</span></span></caption>
+            <thead><tr><th scope="col"><span class="tile-sized" data-i18n-sized><span data-i18n="m.th0">Measure</span></span></th><th scope="col"><span class="tile-sized" data-i18n-sized><span data-i18n="m.th1">Before</span></span></th><th scope="col"><span class="tile-sized" data-i18n-sized><span data-i18n="m.th2">After</span></span></th><th scope="col"><span class="tile-sized" data-i18n-sized><span data-i18n="m.th3">Goal</span></span></th></tr></thead>
+            <tbody>
+                <tr><th scope="row"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r1">Wrong value that passed every check</span></span></th><td class="num"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r1a">11 of 90 (12.2%)</span></span></td><td class="num after"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r1b">3 of 94 (3.2%)*</span></span></td><td class="num goal"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r1g">≤ 1%</span></span></td></tr>
+                <tr><th scope="row"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r2">Receipts not found</span></span></th><td class="num"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r2a">17 of 107 (15.9%)</span></span></td><td class="num after"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r2b">13 of 107 (12.1%)</span></span></td><td class="num goal"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r2g">≤ 2%</span></span></td></tr>
+                <tr><th scope="row"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r3">Sent to a person for review</span></span></th><td class="num">20</td><td class="num after">17</td><td class="num goal">–</td></tr>
+                <tr><th scope="row"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r4">Sale amount read correctly</span></span></th><td class="num"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r4a">92.2%</span></span></td><td class="num after"><span class="tile-sized" data-i18n-sized><span data-i18n="m.r4b">95.7%</span></span></td><td class="num goal">–</td></tr>
+            </tbody>
+        </table>
+        <p class="cs-fn tile-sized" data-i18n-sized><span data-i18n="m.fn">* The "after" run had 9 wrong receipts. 6 of them were only the year, read as 2025 instead of 2026; the app now takes the year from the day's folder, so 3 remain. Neither goal is met yet.</span></p>
+        <table class="cs-table">
+            <caption><span class="tile-sized" data-i18n-sized><span data-i18n="m.ecap">The same 107 receipts, different readers</span></span></caption>
+            <thead><tr><th scope="col"><span class="tile-sized" data-i18n-sized><span data-i18n="m.e0">Reader</span></span></th><th scope="col"><span class="tile-sized" data-i18n-sized><span data-i18n="m.e1">Receipts found (of 107)</span></span></th><th scope="col"><span class="tile-sized" data-i18n-sized><span data-i18n="m.e2">Runs</span></span></th></tr></thead>
+            <tbody>
+                <tr><th scope="row"><span class="tile-sized" data-i18n-sized><span data-i18n="m.q1">Qwen2.5-VL 7B with re-reads (the app today)</span></span></th><td class="num after">94</td><td><span class="tile-sized" data-i18n-sized><span data-i18n="m.loc">Local</span></span></td></tr>
+                <tr><th scope="row"><span class="tile-sized" data-i18n-sized><span data-i18n="m.q2">Qwen2.5-VL 7B, one read</span></span></th><td class="num">90</td><td><span class="tile-sized" data-i18n-sized><span data-i18n="m.loc">Local</span></span></td></tr>
+                <tr><th scope="row">Indra OCR</th><td class="num">79</td><td><span class="tile-sized" data-i18n-sized><span data-i18n="m.loc">Local</span></span></td></tr>
+                <tr><th scope="row"><span class="tile-sized" data-i18n-sized><span data-i18n="m.g">Google Cloud Vision (one-time test)</span></span></th><td class="num">77</td><td><span class="tile-sized" data-i18n-sized><span data-i18n="m.cloud">Cloud</span></span></td></tr>
+                <tr><th scope="row">Tesseract 5</th><td class="num">57</td><td><span class="tile-sized" data-i18n-sized><span data-i18n="m.loc">Local</span></span></td></tr>
+            </tbody>
+        </table>
+        <h3 class="cs-sub tile-sized" data-i18n-sized><span data-i18n="m.fh">What failed, and what changed</span></h3>
+        <div class="cs-grid">
+            <div class="cs-card"><h3 class="tile-sized" data-i18n-sized><span data-i18n="m.f0">The cloud reader was not better</span></h3><p class="tile-sized" data-i18n-sized><span data-i18n="m.f1">Google Cloud Vision found 77 of 107 receipts and read the sale amount right on only 70% of them, against 96% for the local model. The app stays local, so no document leaves the computer.</span></p></div>
+            <div class="cs-card"><h3 class="tile-sized" data-i18n-sized><span data-i18n="m.f2">Upscaling invents digits</span></h3><p class="tile-sized" data-i18n-sized><span data-i18n="m.f3">Enlarging photos 2× with Real-ESRGAN got 9 more receipts fully right. On tiny print it also draws strokes that are not there, so it only votes with other reads and never decides alone.</span></p></div>
+            <div class="cs-card"><h3 class="tile-sized" data-i18n-sized><span data-i18n="m.f4">Strict checks raised false alarms</span></h3><p class="tile-sized" data-i18n-sized><span data-i18n="m.f5">The first check loop sent 58 of 107 receipts to review, and 35 of them were already right: a second reader that could not see the receipt number counted as a doubt. Now a blind second reader only adds a note, and reviews dropped from 58 to 17.</span></p></div>
+            <div class="cs-card"><h3 class="tile-sized" data-i18n-sized><span data-i18n="m.f6">Reading again can't find a missing receipt</span></h3><p class="tile-sized" data-i18n-sized><span data-i18n="m.f7">13 receipts are still not found, because the sheet is cut in the wrong place or the receipt number can't be read. Re-reading does not fix that. The POS closing still names each missing receipt, so a day can't close with a gap nobody sees.</span></p></div>
+        </div>
     </section>
 
     <section class="cs-section">
