@@ -56,34 +56,111 @@ test('B rotation every 4 s', async ({ page }) => {
   expect(await active(page)).toBe(2);
 });
 
-test('C pause button', async ({ page }) => {
+test('C line is the pause control', async ({ page }) => {
   await openClock(page, 1280, 800);
-  const btn = page.locator('.id-pause');
-  const b = await btn.boundingBox();
-  expect(b.width).toBeGreaterThanOrEqual(44);
-  expect(b.height).toBeGreaterThanOrEqual(44);
-  await expect(btn).toHaveAttribute('aria-label', 'Pause the info line');
-  await btn.click();
-  await page.mouse.move(5, 5);
-  await expect(btn).toHaveAttribute('aria-label', 'Play the info line');
+  const btn = page.locator('.id-toggle');
+  const icon = page.locator('.id-paused-icon');
+  const op = () => icon.evaluate((e) => getComputedStyle(e).opacity);
+  await page.mouse.move(0, 0);
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  await expect(btn).toHaveAttribute('aria-label', 'Pause the info line to read it');
+  await page.locator('.id-line').click();
+  await page.mouse.move(0, 0);
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  await expect(btn).toHaveAttribute('aria-label', 'Pause the info line to read it');
+  await page.waitForTimeout(300);
+  expect(await op()).toBe('1');
   const before = await active(page);
-  await page.clock.runFor(8500);
+  await page.clock.runFor(9000);
   expect(await active(page)).toBe(before);
-  await btn.click();
-  await expect(btn).toHaveAttribute('aria-label', 'Pause the info line');
+  await page.locator('.id-line').click();
+  await page.mouse.move(0, 0);
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  await page.clock.runFor(4100);
+  expect(await active(page)).not.toBe(before);
   await setLang(page, 'es');
-  await expect(btn).toHaveAttribute('aria-label', 'Pausar la línea de datos');
-  await btn.click();
-  await expect(btn).toHaveAttribute('aria-label', 'Reanudar la línea de datos');
+  await expect(btn).toHaveAttribute('aria-label', 'Pausar la línea de datos para leerla');
+  await page.locator('.id-line').click();
+  await page.mouse.move(0, 0);
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  await expect(btn).toHaveAttribute('aria-label', 'Pausar la línea de datos para leerla');
 });
+
+for (const [lang, run, res] of [['en', 'Pause to read', 'Resume'], ['es', 'Pausar para leer', 'Reanudar']]) {
+  test(`L hover hint ${lang}`, async ({ page }) => {
+    await openClock(page, 1280, 800, lang);
+    await page.mouse.move(0, 0);
+    const hint = page.locator('.id-hint');
+    const op = () => hint.evaluate((e) => getComputedStyle(e).opacity);
+    expect(await op()).toBe('0');
+    await page.locator('.id-line').hover();
+    await page.waitForTimeout(300);
+    expect(await op()).toBe('1');
+    await expect(page.locator('.id-hint-run')).toBeVisible();
+    await expect(page.locator('.id-hint-run')).toHaveText(run);
+    await page.locator('.id-line').click();
+    await expect(page.locator('.id-hint-paused')).toBeVisible();
+    await expect(page.locator('.id-hint-paused')).toHaveText(res);
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.activeElement && document.activeElement.blur());
+    // The hint goes away at once, with no fade-out.
+    await page.waitForTimeout(30);
+    expect(await op()).toBe('0');
+  });
+}
+
+for (const [w, h] of [[320, 568], [360, 640], [390, 844], [1280, 800]]) {
+  test(`M hint does not overlap the first hero button @ ${w}x${h}`, async ({ page }) => {
+    await open(page, w, h);
+    await page.evaluate(() => document.querySelector('.id-toggle').focus({ focusVisible: true }));
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => {
+      const hint = document.querySelector('.id-hint').getBoundingClientRect();
+      const btn = document.querySelector('#intro .hero-actions .btn').getBoundingClientRect();
+      return { hintBottom: hint.bottom, btnTop: btn.top, op: getComputedStyle(document.querySelector('.id-hint')).opacity };
+    });
+    console.log(`HINT ${w}x${h}: gap ${(r.btnTop - r.hintBottom).toFixed(1)}px`);
+    expect(r.op).toBe('1');
+    expect(r.hintBottom).toBeLessThanOrEqual(r.btnTop);
+  });
+}
 
 test('D reduced motion starts paused', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openClock(page, 1280, 800);
-  await expect(page.locator('.id-pause')).toHaveAttribute('aria-label', 'Play the info line');
+  await page.mouse.move(0, 0);
+  await expect(page.locator('.id-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(300);
+  expect(await page.locator('.id-paused-icon').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   await page.clock.runFor(8500);
   expect(await active(page)).toBe(0);
 });
+
+for (const [w, h] of [[320, 568], [360, 640], [1280, 800]]) {
+  test(`J whole line is the hit area @ ${w}x${h}`, async ({ page }) => {
+    await open(page, w, h);
+    const r = await page.evaluate(() => {
+      const l = document.querySelector('.id-line').getBoundingClientRect();
+      const el = document.elementFromPoint(l.left + l.width / 2, l.top + l.height / 2);
+      return { h: l.height, ok: !!el && !!el.closest('.id-toggle') };
+    });
+    expect(r.h).toBeGreaterThanOrEqual(44);
+    expect(r.ok).toBe(true);
+  });
+}
+
+for (const [w, h] of [[360, 640], [1280, 800]]) {
+  test(`K no layout shift when pausing @ ${w}x${h}`, async ({ page }) => {
+    await openClock(page, w, h);
+    const rect = () => page.locator('.id-card').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+    const a = await rect();
+    await page.locator('.id-line').click();
+    await expect(page.locator('.id-toggle')).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(300);
+    const b = await rect();
+    a.forEach((v, k) => expect(Math.abs(v - b[k])).toBeLessThanOrEqual(0.5));
+  });
+}
 
 for (const [w, h] of [[360, 640], [1280, 800]]) {
   test(`E no layout shift @ ${w}x${h}`, async ({ page }) => {
@@ -102,10 +179,13 @@ test('F no sideways scroll at 320x568', async ({ page }) => {
   for (const lang of ['en', 'es']) {
     await openClock(page, 320, 568, lang);
     await page.mouse.move(5, 5);
+    await page.keyboard.press('Tab');
+    await page.evaluate(() => document.querySelector('.id-toggle').focus({ focusVisible: true }));
     for (let i = 0; i < 4; i++) {
       const r = await page.evaluate(() => {
         const row = document.querySelector('.id-card > div.is-active').getBoundingClientRect();
-        return { right: row.right, vw: innerWidth, sw: document.documentElement.scrollWidth };
+        const h = document.querySelector('.id-hint').getBoundingClientRect();
+        return { right: Math.max(row.right, h.right), vw: innerWidth, sw: document.documentElement.scrollWidth };
       });
       expect(r.right).toBeLessThanOrEqual(r.vw);
       expect(r.sw).toBeLessThanOrEqual(r.vw);

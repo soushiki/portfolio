@@ -47,7 +47,10 @@ for (const url of PAGES) {
           const cs = getComputedStyle(el);
           const outline = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
           const shadow = cs.boxShadow !== 'none';
-          return { ok: outline || shadow, id: `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${el.textContent.trim().slice(0, 20)}"`, outline: `${cs.outlineStyle} ${cs.outlineWidth}`, shadow: cs.boxShadow };
+          // A ring drawn by the element's own ::after (e.g. the hero info line toggle, whose ::after covers the line) also counts.
+          const ca = getComputedStyle(el, '::after');
+          const afterRing = ca.content !== 'none' && ca.outlineStyle !== 'none' && parseFloat(ca.outlineWidth) > 0;
+          return { ok: outline || shadow || afterRing, id: `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${el.textContent.trim().slice(0, 20)}"`, outline: `${cs.outlineStyle} ${cs.outlineWidth}`, shadow: cs.boxShadow };
         });
         if (r && !r.ok) bad.push(`tab ${i + 1}: ${r.id} outline=${r.outline} shadow=${r.shadow}`);
       }

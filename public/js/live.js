@@ -270,15 +270,14 @@
   if (window.I18N) window.I18N.onChange(function () { render(); setTimeout(render, 0); });
 })();
 
-/* Hero info line: show one ID row at a time, rotate every 4 s, pause button */
+/* Hero info line: show one ID row at a time, rotate every 4 s, tap the line to pause */
 (function () {
   'use strict';
   var line = document.querySelector('.id-line');
   if (!line) return;
   var rows = line.querySelectorAll('.id-card > div');
-  var btn = line.querySelector('.id-pause');
+  var btn = line.querySelector('.id-toggle');
   if (!rows.length || !btn) return;
-  var icon = btn.querySelector('i');
   var index = 0;
   var hoverPaused = false;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -289,15 +288,7 @@
     rows[i].classList.add('is-active');
   }
 
-  function setLabel() {
-    var es = window.I18N && window.I18N.lang === 'es';
-    var text;
-    if (userPaused) text = window.I18N ? window.I18N.t('id.play', 'Play the info line') : 'Play the info line';
-    else text = window.I18N ? window.I18N.t('id.pause', 'Pause the info line') : 'Pause the info line';
-    if (!es) text = userPaused ? 'Play the info line' : 'Pause the info line';
-    btn.setAttribute('aria-label', text);
-    if (icon) icon.className = 'fa-solid ' + (userPaused ? 'fa-play' : 'fa-pause');
-  }
+  function sync() { btn.setAttribute('aria-pressed', userPaused ? 'true' : 'false'); }
 
   setInterval(function () {
     if (userPaused || hoverPaused || document.hidden) return;
@@ -311,8 +302,7 @@
   line.addEventListener('focusout', function (e) {
     if (!e.relatedTarget || !line.contains(e.relatedTarget)) hoverPaused = false;
   });
-  btn.addEventListener('click', function () { userPaused = !userPaused; setLabel(); });
+  btn.addEventListener('click', function () { userPaused = !userPaused; sync(); });
 
-  setLabel();
-  if (window.I18N) window.I18N.onChange(function () { setLabel(); setTimeout(setLabel, 0); });
+  sync();
 })();
