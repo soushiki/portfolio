@@ -220,6 +220,12 @@
       "a.data": "Abrir el portafolio de ciencia de datos",
       "t.apitests": "Pruebas de la API NYC 311",
       "a.apitests": "Abrir la página de las pruebas de la API NYC 311",
+      "t.webqa": "Revisor de calidad web",
+      "a.webqa": "Abrir el informe de ejemplo del revisor de calidad web",
+      "wq.p": "Los sitios pequeños pierden visitas y usuarios cuando una página no tiene descripción, tiene dos h1, imágenes sin texto alternativo o poco contraste, y nadie revisa cada página.",
+      "wq.s": "Una herramienta en Python y Playwright que abre cada página en un navegador real, revisa las etiquetas SEO, los encabezados, el texto alternativo y el movimiento reducido, ejecuta axe-core para WCAG 2.2 AA y mide el peso de la página.",
+      "wq.v": "GitHub la ejecuta cada semana sobre mis propios sitios y escribe un informe. Su primera ejecución encontró problemas de accesibilidad en este sitio y en mi sitio de ciencia de datos.",
+      "l.report": "Informe de ejemplo",
       "l.how": "Cómo funciona",
       "t.secop": "Contratos públicos de Bolívar (SECOP II)",
       "a.secop": "Abrir la página del proyecto de contratos públicos de Bolívar",
@@ -505,6 +511,25 @@
                 <a href="./nyc311.html"><i class="fa-solid fa-route"></i> <span data-i18n="l.how">How it works</span></a>
                 <a href="https://github.com/soushiki/api-tests-nyc311" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> <span data-i18n="l.code">Code</span></a>
                 <a href="https://github.com/soushiki/api-tests-nyc311/blob/main/TEST-PLAN.md" target="_blank" rel="noopener"><i class="fa-solid fa-book-open"></i> <span data-i18n="l.plan">Test plan</span></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <a class="card-media media-placeholder media-webqa" href="https://github.com/soushiki/web-qa-checker/blob/main/reports/sample/report.md" target="_blank" rel="noopener" aria-label="Open the Web QA sample report" data-i18n-attr="aria-label:a.webqa">
+              <i class="fa-solid fa-universal-access"></i>
+            </a>
+            <div class="card-body">
+              <h3 data-i18n="t.webqa">Web QA checker</h3>
+              <dl class="case">
+                <div><dt data-i18n="case.p">Problem</dt><dd data-i18n="wq.p">Small sites lose search traffic and users when a page has no description, two h1s, images without alt text or poor contrast, and nobody checks every page.</dd></div>
+                <div><dt data-i18n="case.s">Solution</dt><dd data-i18n="wq.s">A Python and Playwright tool that opens each page in a real browser, checks the SEO tags, headings, alt text and reduced motion, runs axe-core for WCAG 2.2 AA and measures page weight.</dd></div>
+                <div><dt data-i18n="case.v">What it changes</dt><dd data-i18n="wq.v">GitHub runs it every week on my own sites and writes a report. Its first run found accessibility problems on this site and my data science site.</dd></div>
+              </dl>
+              <ul class="tags"><li>Python</li><li>Playwright</li><li>axe-core</li><li>GitHub Actions</li></ul>
+              <div class="card-links">
+                <a href="https://github.com/soushiki/web-qa-checker" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> <span data-i18n="l.code">Code</span></a>
+                <a href="https://github.com/soushiki/web-qa-checker/blob/main/reports/sample/report.md" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i> <span data-i18n="l.report">Sample report</span></a>
               </div>
             </div>
           </article>
