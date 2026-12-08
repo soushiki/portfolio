@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ORIGIN = 'https://sebherr.netlify.app/';
 const SUBPAGES = [
-  'services.html', 'nyc311.html', 'secop.html',
+  'services.html', 'nyc311.html', 'secop.html', 'secop-sql.html',
   'public/html/minoscreto.html', 'public/html/ingresos.html', 'public/html/ingresos-demo.html',
   'public/html/formato-medico.html', 'public/html/cat-gacha.html',
 ];

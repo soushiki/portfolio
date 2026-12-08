@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-default-lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="102,146 public contracts from Bolívar, Colombia, in a real SQLite database that runs in your browser. Pick a question or write your own SQL." />
+    <link rel="canonical" href="https://sebherr.netlify.app/secop-sql.html" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sebastian Herrera" />
+    <meta property="og:title" content="Run the SQL behind the findings · Sebastian Herrera" />
+    <meta property="og:description" content="102,146 public contracts from Bolívar, Colombia, in a real SQLite database that runs in your browser. Pick a question or write your own SQL." />
+    <meta property="og:url" content="https://sebherr.netlify.app/secop-sql.html" />
+    <meta property="og:image" content="https://sebherr.netlify.app/assets/images/og/secop-sql.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta property="og:image:alt" content="Run the SQL behind the findings: 102,146 public contracts in a database that runs in your browser." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Run the SQL behind the findings · Sebastian Herrera" />
+    <meta name="twitter:description" content="102,146 public contracts from Bolívar, Colombia, in a real SQLite database that runs in your browser. Pick a question or write your own SQL." />
+    <meta name="twitter:image" content="https://sebherr.netlify.app/assets/images/og/secop-sql.png" />
+    <title>Run the SQL behind the findings · Sebastian Herrera</title>
+    <script>document.documentElement.className += ' js';
+    (function () {
+      var q = new URLSearchParams(location.search).get('motion'), mode, source;
+      if (q === 'calm' || q === 'full') { mode = q; source = 'url'; }
+      else {
+        try { var v = localStorage.getItem('p2d-motion'); if (v === 'calm' || v === 'full') { mode = v; source = 'saved'; } } catch (e) {}
+        if (!mode) { source = 'OS'; mode = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full'; }
+      }
+      if (mode === 'calm') document.documentElement.classList.add('motion-calm');
+      window.__motion = { mode: mode, source: source };
+    })();</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Mozilla+Headline:wght@200..700&family=Outfit:wght@100..900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./public/css/project.css" />
+    <link rel="stylesheet" href="./public/css/sql-playground.css" />
+    <script>window.I18N_ES = {
+      "meta.title": "Ejecuta el SQL detrás de los hallazgos · Sebastian Herrera",
+      "meta.description": "102.146 contratos públicos de Bolívar, Colombia, en una base SQLite real que corre en tu navegador. Elige una pregunta o escribe tu propio SQL.",
+      "skip": "Saltar al contenido",
+      "nav.work": "Proyectos",
+      "nav.services": "Servicios",
+      "nav.menu": "Menú",
+      "url3d": "https://sebherr-3d.netlify.app/?lang=es",
+      "nav.3dtitle": "Recorre mi portafolio en 3D",
+      "corner3d": "Versión 3D",
+      "nav.resume": "Hoja de vida",
+      "nav.resumeShort": "CV",
+      "url.resume": "./public/html/spanish.html",
+      "job.text": "¿Buscas contratarme para un empleo? Mira mis proyectos y hoja de vida",
+      "job.link": "Volver a los proyectos",
+      "q.p01.q": "¿Qué entidades firman más contratos directos?",
+      "q.p01.t": "Alcaldía de Cartagena: 28.128 de 29.151, 96,5 %.",
+      "q.p02.q": "¿Dónde va la mayor parte del dinero sin competencia?",
+      "q.p02.t": "Entidades con más de 300 contratos, por participación directa del valor.",
+      "q.p03.q": "¿Con qué frecuencia suben de precio, por tipo de proceso?",
+      "q.p03.t": "Directa: 12,5 %. Competitiva: 23,2 %.",
+      "q.p04.q": "¿Qué entidades adicionan dinero con más frecuencia?",
+      "q.p04.t": "ICBF Bolívar encabeza: 51,3 % de sus contratos.",
+      "q.p05.q": "¿Qué razón legal se da para los contratos directos?",
+      "q.p05.t": "Servicios profesionales y de apoyo: 96,2 %.",
+      "q.p06.q": "¿Cambia según el año?",
+      "q.p06.t": "15,6 % en 2022, 13,4 % en 2025; los años recientes aún pueden subir.",
+      "q.eyebrow": "Laboratorio SQL  ·  SECOP II  ·  Bolívar, Colombia",
+      "q.h1": "Ejecuta el SQL detrás de los hallazgos",
+      "q.lead": "102.146 contratos públicos de Bolívar, 2022–2025, en una base SQLite real que corre en tu navegador. Elige una pregunta o escribe tu propia consulta.",
+      "q.back": "← Volver al proyecto",
+      "q.gh": "Consultas en GitHub",
+      "q.load": "Cargar los datos (2,6 MB)",
+      "q.loadnote": "No se descarga nada hasta que hagas clic. Los datos se quedan en tu navegador.",
+      "q.presets": "Preguntas del proyecto",
+      "q.editor": "Tu consulta",
+      "q.label": "SQL (SQLite). Solo lectura.",
+      "q.run": "Ejecutar",
+      "q.hint": "o Ctrl + Enter",
+      "q.schema": "Tablas y columnas",
+      "q.schemanote": "id_contrato es un número de fila en esta copia, no el código SECOP. Los valores están en pesos colombianos. clase = 'adicion_valor' significa que el cambio agregó dinero.",
+      "q.results": "Resultados",
+      "q.empty": "Los resultados aparecen aquí.",
+      "q.s.loading": "Cargando los datos…",
+      "q.s.ready": "Listo: {c} contratos y {a} modificaciones.",
+      "q.s.fail": "No se pudieron cargar los datos. Revisa tu conexión e inténtalo de nuevo.",
+      "q.s.running": "Ejecutando…",
+      "q.s.done": "Listo.",
+      "q.s.error": "Error de SQL: {m}",
+      "q.s.readonly": "Esta copia es de solo lectura: aquí solo se ejecutan consultas SELECT.",
+      "q.s.timeout": "Detenido tras 5 segundos. Agrega un LIMIT o un WHERE.",
+      "q.cap.rows": "{n} filas · {ms} ms",
+      "q.cap.trunc": "Se muestran las primeras 200 filas · {ms} ms",
+      "q.cap.none": "La consulta se ejecutó. No devolvió filas.",
+      "q.out.aria": "Resultados de la consulta"
+    };</script>
+    <script src="./public/js/i18n.js" defer></script>
+    <script src="./public/js/project.js" defer></script>
+    <script src="./public/js/sql-playground.js" defer></script>
+  </head>
+  <body>
+    <a class="pj-skip" href="#main" data-i18n="skip">Skip to content</a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-brand" href="./index.html">sebherr<span>.</span></a>
+      <a class="btn btn-primary nav-resume" href="./public/html/english.html" data-i18n-attr="href:url.resume"><span class="label-long" data-i18n="nav.resume">Resume</span><span class="label-short" data-i18n="nav.resumeShort">Resume</span></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="./index.html#projects" data-i18n="nav.work">Work</a></li>
+        <li><a href="./services.html" data-i18n="nav.services">Services</a></li>
+      </ul>
+    </nav>
+    <div class="corner-stack" data-lang-toggle>
+      <a class="corner-3d" href="https://sebherr-3d.netlify.app" target="_blank" rel="noopener" title="Tour my portfolio in 3D" data-i18n-attr="href:url3d;title:nav.3dtitle"><i class="fa-solid fa-rocket" aria-hidden="true"></i><span data-i18n="corner3d">3D version</span></a>
+    </div>
+
+    <header class="pj-hero" id="top">
+      <div class="wrap">
+        <p class="pj-eyebrow tile-sized" data-i18n-sized><span data-i18n="q.eyebrow">SQL playground  ·  SECOP II  ·  Bolívar, Colombia</span></p>
+        <h1 class="tile-sized" data-i18n-sized><span data-i18n="q.h1">Run the SQL behind the findings</span></h1>
+        <p class="pj-lead tile-sized" data-i18n-sized><span data-i18n="q.lead">102,146 public contracts from Bolívar, 2022–2025, in a real SQLite database that runs in your browser. Pick a question or write your own query.</span></p>
+        <ul class="pj-hero-links">
+          <li><a class="btn" href="./secop.html"><span class="tile-sized" data-i18n-sized><span data-i18n="q.back">← Back to the project</span></span></a></li>
+          <li><a class="btn" href="https://github.com/soushiki/secop-bolivar/tree/main/sql" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i>&nbsp;<span class="tile-sized" data-i18n-sized><span data-i18n="q.gh">Queries on GitHub</span></span></a></li>
+        </ul>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <main id="main" tabindex="-1">
+        <section class="sqlp-sec sqlp-load">
+          <button type="button" id="sqlp-load" class="btn btn-primary"><span class="tile-sized" data-i18n-sized><span data-i18n="q.load">Load the data (2.6 MB)</span></span></button>
+          <p class="sqlp-note tile-sized" data-i18n-sized><span data-i18n="q.loadnote">Nothing is downloaded until you click. The data stays in your browser.</span></p>
+          <p id="sqlp-status" class="sqlp-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="sqlp-sec" aria-labelledby="sqlp-presets-h">
+          <h2 id="sqlp-presets-h" class="tile-sized" data-i18n-sized><span data-i18n="q.presets">Questions from the project</span></h2>
+          <div class="sqlp-presets">
+          <button type="button" class="sqlp-preset" aria-pressed="false" data-q="01"><span class="sqlp-q tile-sized" data-i18n-sized><span data-i18n="q.p01.q">Which bodies sign the most direct contracts?</span></span><span class="sqlp-take tile-sized" data-i18n-sized><span data-i18n="q.p01.t">Cartagena's mayor's office: 28,128 of 29,151, 96.5 %.</span></span></button>
+          <button type="button" class="sqlp-preset" aria-pressed="false" data-q="02"><span class="sqlp-q tile-sized" data-i18n-sized><span data-i18n="q.p02.q">Where does most of the money go without competition?</span></span><span class="sqlp-take tile-sized" data-i18n-sized><span data-i18n="q.p02.t">Bodies with 300+ contracts, ranked by direct share of value.</span></span></button>
+          <button type="button" class="sqlp-preset" aria-pressed="false" data-q="03"><span class="sqlp-q tile-sized" data-i18n-sized><span data-i18n="q.p03.q">How often do contracts grow in price, by type of process?</span></span><span class="sqlp-take tile-sized" data-i18n-sized><span data-i18n="q.p03.t">Direct: 12.5 %. Competitive: 23.2 %.</span></span></button>
+          <button type="button" class="sqlp-preset" aria-pressed="false" data-q="04"><span class="sqlp-q tile-sized" data-i18n-sized><span data-i18n="q.p04.q">Which bodies add money to contracts most often?</span></span><span class="sqlp-take tile-sized" data-i18n-sized><span data-i18n="q.p04.t">ICBF Bolívar leads: 51.3 % of its contracts.</span></span></button>
+          <button type="button" class="sqlp-preset" aria-pressed="false" data-q="05"><span class="sqlp-q tile-sized" data-i18n-sized><span data-i18n="q.p05.q">What legal reason is given for direct contracts?</span></span><span class="sqlp-take tile-sized" data-i18n-sized><span data-i18n="q.p05.t">Professional and support services: 96.2 %.</span></span></button>
+          <button type="button" class="sqlp-preset" aria-pressed="false" data-q="06"><span class="sqlp-q tile-sized" data-i18n-sized><span data-i18n="q.p06.q">Does it change by year?</span></span><span class="sqlp-take tile-sized" data-i18n-sized><span data-i18n="q.p06.t">15.6 % in 2022, 13.4 % in 2025, and recent years can still grow.</span></span></button>
+          </div>
+        </section>
+
+        <section class="sqlp-sec sqlp-editor" aria-labelledby="sqlp-editor-h">
+          <h2 id="sqlp-editor-h" class="tile-sized" data-i18n-sized><span data-i18n="q.editor">Your query</span></h2>
+          <label for="sqlp-sql" class="tile-sized" data-i18n-sized><span data-i18n="q.label">SQL (SQLite). Read-only.</span></label>
+          <textarea id="sqlp-sql" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off">SELECT modalidad_familia, COUNT(*) AS contratos
+FROM contratos
+GROUP BY modalidad_familia
+ORDER BY contratos DESC;</textarea>
+          <div class="sqlp-runrow">
+            <button type="button" id="sqlp-run" class="btn btn-primary"><span class="tile-sized" data-i18n-sized><span data-i18n="q.run">Run</span></span></button>
+            <span class="sqlp-hint tile-sized" data-i18n-sized><span data-i18n="q.hint">or Ctrl + Enter</span></span>
+          </div>
+          <details class="sqlp-schema">
+            <summary><span class="tile-sized" data-i18n-sized><span data-i18n="q.schema">Tables and columns</span></span></summary>
+            <div class="sqlp-schema-body">
+            <p class="sqlp-tname"><code>contratos</code></p>
+            <ul class="sqlp-cols"><li><code>id_contrato</code></li><li><code>nit_entidad</code></li><li><code>nombre_entidad</code></li><li><code>ciudad</code></li><li><code>orden</code></li><li><code>sector</code></li><li><code>modalidad_de_contratacion</code></li><li><code>justificacion_modalidad_de</code></li><li><code>tipo_de_contrato</code></li><li><code>estado_contrato</code></li><li><code>fecha_de_firma</code></li><li><code>valor_del_contrato</code></li><li><code>dias_adicionados</code></li><li><code>modalidad_familia</code></li><li><code>anio_firma</code></li><li><code>flag_valor_no_positivo</code></li></ul>
+            <p class="sqlp-tname"><code>adiciones</code></p>
+            <ul class="sqlp-cols"><li><code>id_contrato</code></li><li><code>tipo</code></li><li><code>clase</code></li></ul>
+            <p class="sqlp-note tile-sized" data-i18n-sized><span data-i18n="q.schemanote">id_contrato is a row number in this copy, not the SECOP code. Values are in Colombian pesos. clase = 'adicion_valor' means the change added money.</span></p>
+            </div>
+          </details>
+        </section>
+
+        <section class="sqlp-sec sqlp-results" aria-labelledby="sqlp-results-h">
+          <h2 id="sqlp-results-h" class="tile-sized" data-i18n-sized><span data-i18n="q.results">Results</span></h2>
+          <div id="sqlp-out" class="sqlp-out" role="region" tabindex="0" aria-label="Query results" data-i18n-attr="aria-label:q.out.aria"><p class="sqlp-empty tile-sized" data-i18n-sized><span data-i18n="q.empty">Results show here.</span></p></div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="job-line">
+      <div class="wrap">
+        <span data-i18n="job.text">Looking to hire me for a job? See my projects and resume</span>
+        <br /><a href="./index.html#projects" data-i18n="job.link">Back to projects</a>
+      </div>
+    </footer>
+
+    <script>
+    (function () {
+      var b = document.querySelector('.nav-toggle'), l = document.getElementById('nav-links');
+      if (!b || !l) return;
+      function set(o) { b.setAttribute('aria-expanded', o ? 'true' : 'false'); l.classList.toggle('open', o); }
+      b.addEventListener('click', function () { set(b.getAttribute('aria-expanded') !== 'true'); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') { set(false); b.focus(); }
+      });
+      l.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    })();
+  </script>
+</body>
+</html>

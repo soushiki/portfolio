@@ -206,6 +206,8 @@
       "s4.ev.q5": "Nota del gráfico 1: el 96 % de los contratos directos (sql/05_justificacion_directa.sql)",
       "s4.ev.q2": "Parte del valor adjudicado directamente por entidad (sql/02_directa_participacion_valor.sql)",
       "s4.ev.all": "Todas las consultas",
+      "s4.ev.sql": "Ejecuta estas consultas en tu navegador",
+      "h.sql": "Ejecuta el SQL tú mismo",
       "s4.ev.find": "Hallazgos con las cifras completas",
       "so.label": "Y entonces",
       "so.h": "Colombia Compra Eficiente, la agencia nacional de compras públicas, debería hacer obligatorios el tipo de modificación y el valor adicionado.",
@@ -273,6 +275,7 @@
         <ul class="pj-hero-links">
           <li><a class="btn btn-primary" href="https://github.com/soushiki/secop-bolivar" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i>&nbsp;<span data-i18n="h.repo">Code on GitHub</span></a></li>
           <li><a class="btn" href="https://github.com/soushiki/secop-bolivar/blob/main/FINDINGS.md" target="_blank" rel="noopener" data-i18n="h.find">Full findings</a></li>
+          <li><a class="btn" href="./secop-sql.html" data-i18n="h.sql">Run the SQL yourself</a></li>
         </ul>
         <details class="evidence">
           <summary data-i18n="ev">Show the evidence</summary>
@@ -704,6 +707,7 @@ GROUP BY justificacion_modalidad_de ORDER BY contratos DESC LIMIT 8;</code></pre
            THEN valor_del_contrato END) AS valor_directa
 FROM contratos GROUP BY nit_entidad HAVING COUNT(*) &gt;= 300;</code></pre>
               <ul class="ev-links">
+                <li><a href="./secop-sql.html" data-i18n="s4.ev.sql">Run these queries in your browser</a></li>
                 <li><a href="https://github.com/soushiki/secop-bolivar/tree/main/sql" target="_blank" rel="noopener" data-i18n="s4.ev.all">All queries</a></li>
                 <li><a href="https://github.com/soushiki/secop-bolivar/blob/main/FINDINGS.md" target="_blank" rel="noopener" data-i18n="s4.ev.find">Findings with the full numbers</a></li>
               </ul>

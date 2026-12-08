@@ -1,0 +1,52 @@
+/* SQL playground (secop-sql.html). Uses the tokens from styles.css; no motion on purpose.
+   Panels use --bg, not --surface: the fixed language toggle (muted text) can sit above them, and --muted only passes contrast on --bg. */
+.sqlp-sec { padding: 1.75rem 0; border-top: 1px solid var(--border); min-width: 0; }
+.sqlp-sec:first-child { border-top: 0; padding-top: 1rem; }
+.sqlp-sec h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); margin: 0 0 .75rem; }
+.sqlp-note { margin: .75rem 0 0; max-width: 64ch; color: var(--muted-on-surface); font-size: .95rem; }
+.sqlp-hint { color: var(--muted); font-size: .95rem; }
+
+/* Load + status */
+#sqlp-load[hidden] { display: inline-flex; visibility: hidden; } /* keeps its place, so the status line does not move */
+#sqlp-load:disabled { cursor: default; opacity: .8; }
+.sqlp-status { margin: .75rem 0 0; min-height: 4.5em; line-height: 1.5; max-width: 64ch; }
+
+/* Preset cards */
+.sqlp-presets { display: grid; gap: .75rem; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .sqlp-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .sqlp-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sqlp-preset { display: flex; flex-direction: column; align-items: stretch; gap: .35rem; width: 100%; min-height: 44px; padding: .8rem 1rem; text-align: left; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+.sqlp-preset:hover { background: var(--surface-2); }
+.sqlp-preset:hover .sqlp-take { color: var(--text); }
+.sqlp-preset[aria-pressed="true"] { border-color: var(--accent); border-width: 2px; padding: calc(.8rem - 1px) calc(1rem - 1px); }
+.sqlp-q { font-weight: 600; }
+.sqlp-take { color: var(--muted-on-surface); font-size: .9rem; }
+
+/* Editor */
+.sqlp-editor label { display: grid; margin: 0 0 .5rem; font-weight: 500; }
+.sqlp-editor textarea { display: block; width: 100%; box-sizing: border-box; min-height: 44px; padding: .7rem .8rem; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; line-height: 1.5; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; resize: vertical; tab-size: 2; }
+.sqlp-editor textarea:focus-visible, .sqlp-out:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.sqlp-runrow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin: .75rem 0 0; }
+#sqlp-run, #sqlp-load { min-width: 44px; min-height: 44px; cursor: pointer; }
+.sqlp-schema { margin: 1rem 0 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+.sqlp-schema > summary { display: flex; align-items: center; min-height: 44px; padding: 0 1rem; cursor: pointer; font-weight: 600; }
+.sqlp-schema > summary::marker { color: var(--accent); }
+.sqlp-schema[open] > summary { border-bottom: 1px solid var(--border); }
+.sqlp-schema-body { padding: .5rem 1rem 1rem; min-width: 0; }
+.sqlp-tname { margin: .75rem 0 .3rem; font-weight: 600; }
+.sqlp-cols { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 0; padding: 0; list-style: none; }
+.sqlp-cols li { padding: .15rem .5rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; overflow-wrap: anywhere; }
+
+/* Results */
+.sqlp-out { box-sizing: border-box; max-width: 100%; max-height: 70vh; overflow: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem; }
+.sqlp-empty { margin: .5rem; color: var(--muted-on-surface); }
+.sqlp-out table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.sqlp-out caption { text-align: left; padding: .25rem .6rem .5rem; color: var(--muted-on-surface); }
+.sqlp-out th, .sqlp-out td { padding: .4rem .6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.sqlp-out th { white-space: nowrap; font-weight: 600; }
+.sqlp-out td { max-width: 40ch; white-space: normal; overflow-wrap: anywhere; }
+.sqlp-out td.num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.sqlp-out td.null { color: var(--muted-on-surface); font-style: italic; }
+
+/* The fixed language toggle sits on --surface, where --muted fails contrast in dark mode (4.3:1) */
+.corner-stack > .lang-toggle span:not(.is-active) { color: var(--muted-on-surface); }
