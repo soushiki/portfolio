@@ -32,12 +32,8 @@
   }
   if (mode === 'calm') document.documentElement.classList.add('motion-calm');
   window.__motion = { mode: mode, source: source };
-  try {
-    if (!document.documentElement.classList.contains('motion-calm') && !sessionStorage.getItem('cv-anim')) {
-      sessionStorage.setItem('cv-anim', '1');
-      document.documentElement.classList.add('cv-anim');
-    }
-  } catch (e) {}
+  // The folder intro plays on every visit, unless motion is calm.
+  if (mode !== 'calm') document.documentElement.classList.add('cv-anim');
 })();</script>
 <link rel="stylesheet" href="../css/resume.css">
 </head>

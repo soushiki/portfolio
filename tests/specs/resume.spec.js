@@ -53,7 +53,7 @@ for (const p of PAGES) {
     expect(await page.locator('.cv-intro').evaluate((e) => getComputedStyle(e).display)).toBe('none');
   });
 
-  test(`7 ${p.name}: plays once per session`, async ({ page }) => {
+  test(`7 ${p.name}: plays on every visit`, async ({ page }) => {
     await page.goto(path(p), { waitUntil: 'load' });
     expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(true);
     await page.waitForTimeout(1200);
@@ -64,7 +64,7 @@ for (const p of PAGES) {
     });
     expect(intro.o === '0' || intro.v === 'hidden').toBe(true);
     await page.reload({ waitUntil: 'load' });
-    expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(false);
+    expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(true);
   });
 
   test(`8 ${p.name}: OS reduced motion has no animation`, async ({ page }) => {
