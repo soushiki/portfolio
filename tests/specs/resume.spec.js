@@ -50,19 +50,19 @@ for (const p of PAGES) {
   test(`6 ${p.name}: calm motion has no animation`, async ({ page }) => {
     await page.goto(path(p) + '?motion=calm', { waitUntil: 'load' });
     expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(false);
-    expect(await page.locator('.cv-intro').evaluate((e) => getComputedStyle(e).display)).toBe('none');
+    expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+    expect(await page.locator('.page > header').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   });
 
   test(`7 ${p.name}: plays on every visit`, async ({ page }) => {
     await page.goto(path(p), { waitUntil: 'load' });
     expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(true);
-    await page.waitForTimeout(1200);
-    expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
-    const intro = await page.locator('.cv-intro').evaluate((e) => {
-      const s = getComputedStyle(e);
-      return { o: s.opacity, v: s.visibility };
-    });
-    expect(intro.o === '0' || intro.v === 'hidden').toBe(true);
+    await expect(page.locator('.cv-intro')).toHaveCount(0);
+    expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).animationName)).toBe('cv-drop');
+    await page.waitForTimeout(1500);
+    expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+    const ops = await page.locator('.page > *').evaluateAll((a) => a.map((e) => getComputedStyle(e).opacity));
+    expect(ops.every((o) => o === '1')).toBe(true);
     await page.reload({ waitUntil: 'load' });
     expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(true);
   });

@@ -52,18 +52,19 @@ li{margin:2px 0}
 @media (max-width:1024px){.cv-bar{padding:0 16px}}
 @media print{.cv-bar{display:none}}
 
-/* --- one-time load animation --- */
-.cv-intro{display:none}
-html.cv-anim .cv-intro{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:100;background:var(--bg);animation:cv-stage-out 300ms ease-in 550ms both}
-.cv-intro>*{grid-area:1/1}
-.cv-folder-back{position:relative;width:72px;height:56px;background:var(--muted);border-radius:4px 8px 8px 8px;z-index:1}
-.cv-folder-back::before{content:"";position:absolute;left:0;top:-8px;width:28px;height:10px;background:var(--muted);border-radius:4px 6px 0 0}
-.cv-sheet{width:44px;height:56px;z-index:2;background:var(--paper);border:1px solid var(--muted);border-radius:3px;background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line));background-size:60% 2px,75% 2px,50% 2px;background-position:50% 14px,50% 24px,50% 34px;background-repeat:no-repeat;align-self:center;justify-self:center;animation:cv-sheet-in 550ms ease-out both}
-.cv-folder-front{width:72px;height:40px;z-index:3;align-self:center;justify-self:center;transform:translateY(8px);background:var(--accent);border-radius:3px 3px 8px 8px}
-html.cv-anim .page{animation:cv-page-in 350ms ease-out 550ms both}
-@keyframes cv-sheet-in{from{transform:translateY(-48px)}to{transform:translateY(4px)}}
-@keyframes cv-stage-out{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
-@keyframes cv-page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-html.motion-calm .cv-intro{display:none !important}
-html.motion-calm .page{animation:none !important}
-@media print{.cv-intro{display:none !important}.page{animation:none !important;opacity:1 !important;transform:none !important}}
+/* --- load animation: the sheet drops in, then its blocks fade in --- */
+.page{position:relative}
+.page::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 10px 30px rgba(0,0,0,.08);pointer-events:none;z-index:-1}
+@media (max-width:600px){.page::after{display:none}}
+.page>*{--i:9}
+.page>:nth-child(1){--i:0}.page>:nth-child(2){--i:1}.page>:nth-child(3){--i:2}.page>:nth-child(4){--i:3}.page>:nth-child(5){--i:4}
+.page>:nth-child(6){--i:5}.page>:nth-child(7){--i:6}.page>:nth-child(8){--i:7}.page>:nth-child(9){--i:8}
+html.cv-anim .page{animation:cv-drop 500ms cubic-bezier(.2,.8,.2,1) both}
+html.cv-anim .page::after{animation:cv-fade 500ms cubic-bezier(.2,.8,.2,1) both}
+html.cv-anim .page>*{animation:cv-rise 350ms cubic-bezier(.2,.8,.2,1) calc(300ms + var(--i) * 60ms) both}
+@keyframes cv-drop{from{transform:translateY(-32px) scale(.985)}to{transform:none}}
+@keyframes cv-fade{from{opacity:0}to{opacity:1}}
+/* text starts at .1, not 0: Chrome does not count opacity-0 paints for LCP */
+@keyframes cv-rise{from{opacity:.1;transform:translateY(8px)}to{opacity:1;transform:none}}
+html.motion-calm .page,html.motion-calm .page::after,html.motion-calm .page>*{animation:none !important}
+@media print{.page,.page>*{animation:none !important;opacity:1 !important;transform:none !important}.page::after{display:none !important}}
