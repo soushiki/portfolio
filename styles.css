@@ -269,6 +269,7 @@ a.media-placeholder:hover { text-decoration: none; }
 .media-apitests { background: linear-gradient(135deg, #3E7A5E, #1F3D2F); }
 .media-webqa { background: linear-gradient(135deg, #3E5A7A, #1F2D3D); }
 .media-secop { background: linear-gradient(135deg, #8A5A2B, #45291A); }
+.media-theft { background: linear-gradient(135deg, #2E6B73, #163538); }
 
 /* 3D box between sections */
 .section-tight { padding-top: 0; padding-bottom: 1rem; }

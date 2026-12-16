@@ -229,6 +229,11 @@
       "l.how": "Cómo funciona",
       "t.secop": "Contratos públicos de Bolívar (SECOP II)",
       "a.secop": "Abrir la página del proyecto de contratos públicos de Bolívar",
+      "t.theft": "Calidad de los datos de hurto en Colombia",
+      "a.theft": "Abrir el panel de calidad de los datos de hurto en Colombia",
+      "tq.p": "Los datos abiertos de hurto de la Policía de Colombia vienen en tres conjuntos con columnas distintas, campos desconocidos y nombres de lugar que no coinciden con los códigos oficiales. Quien los cuenta tal como vienen no sabe en qué filas confiar.",
+      "tq.s": "Un pipeline en Python que estandariza 1,3 millones de filas de tres conjuntos, valida cada fila con pandera contra los códigos oficiales DIVIPOLA y las carga con SQLAlchemy en SQLite, y en Postgres en CI. Cada fila rechazada queda registrada con su regla.",
+      "tq.v": "Un panel bilingüe muestra que solo el 55,7 % de las filas sirve tal como viene y que solo 5 se rechazan: al resto le falta el género, la edad o el arma. GitHub Actions ejecuta las pruebas en cada push.",
       "c.brasa": "Prototipo de landing page para un restaurante de Cartagena: smash burgers, pizza al horno de leña y costillas, con secciones de menú, sedes y pedidos.",
       "c.gacha": "Juego gacha de máquina de cápsulas con 21 gatos con poderes: pity suave y duro, sistema 50/50 de probabilidad aumentada, un frasco de premios, retos diarios y una revelación Mítica animada.",
       "c.davinci": "App de notas en Markdown con inicio de sesión y base de datos en Firebase.",
@@ -549,6 +554,25 @@
               <div class="card-links">
                 <a href="https://github.com/soushiki/secop-bolivar" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> <span data-i18n="l.code">Code</span></a>
                 <a href="./secop.html"><i class="fa-solid fa-magnifying-glass-chart"></i> <span data-i18n="l.findings">Findings</span></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <a class="card-media media-placeholder media-theft" href="https://soushiki.github.io/data-science/colombia-theft-quality/" target="_blank" rel="noopener" aria-label="Open the Colombian theft data quality dashboard" data-i18n-attr="aria-label:a.theft">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </a>
+            <div class="card-body">
+              <h3 data-i18n="t.theft">Colombian theft data quality</h3>
+              <dl class="case">
+                <div><dt data-i18n="case.p">Problem</dt><dd data-i18n="tq.p">Colombia's open police theft data comes in three datasets with different columns, unknown fields and place names that do not match the official codes. Anyone who counts it as-is cannot tell which rows to trust.</dd></div>
+                <div><dt data-i18n="case.s">Solution</dt><dd data-i18n="tq.s">A Python pipeline that standardizes 1.3 million rows from three datasets, validates every row with pandera against the official DIVIPOLA place codes, and loads them with SQLAlchemy into SQLite, and Postgres in CI. Each rejected row is logged with its rule.</dd></div>
+                <div><dt data-i18n="case.v">What it changes</dt><dd data-i18n="tq.v">A bilingual dashboard shows that only 55.7% of rows are usable as-is and only 5 are rejected: the rest are missing the gender, age or weapon. GitHub Actions runs the tests on every push.</dd></div>
+              </dl>
+              <ul class="tags"><li>Python</li><li>pandera</li><li>SQLAlchemy</li><li>GitHub Actions</li></ul>
+              <div class="card-links">
+                <a href="https://github.com/soushiki/data-science/tree/main/projects/colombia-theft-quality" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> <span data-i18n="l.code">Code</span></a>
+                <a href="https://soushiki.github.io/data-science/colombia-theft-quality/" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-i18n="l.live">Live</span></a>
               </div>
             </div>
           </article>
