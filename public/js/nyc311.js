@@ -26,7 +26,10 @@
 
     function code(text) {
       var c = document.createElement('code');
-      c.textContent = text;
+      text.split(/(?<=[\/_])/).forEach(function (part, k) {
+        if (k) c.appendChild(document.createElement('wbr'));
+        c.appendChild(document.createTextNode(part));
+      });
       return c;
     }
     url.appendChild(code('https://data.cityofnewyork.us/resource/'));

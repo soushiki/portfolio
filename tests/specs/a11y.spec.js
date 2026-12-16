@@ -10,6 +10,15 @@ for (const url of PAGES) {
     test.describe(`${url} @ ${vp.w}x${vp.h}`, () => {
       test('6 axe contrast and a11y', async ({ page }) => {
         await load(page, url, vp);
+        // Show every reveal at once and let the fades finish, so axe measures the settled colours, not a fade frame.
+        await page.evaluate(async () => {
+          document.querySelectorAll('.panel').forEach((e) => e.classList.add('is-in'));
+          document.querySelectorAll('.reveal, .waffle').forEach((e) => e.classList.add('is-seen'));
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          await Promise.all(document.getAnimations()
+            .filter((a) => a.effect?.getComputedTiming?.().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => {})));
+        });
         const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         const lines = res.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} nodes; ` + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | '));
         expect(lines, `axe violations:${fmt(lines)}`).toEqual([]);

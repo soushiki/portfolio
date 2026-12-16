@@ -92,7 +92,7 @@ for (const url of PAGES) {
         const bad = await page.evaluate((vw) => {
           const out = [];
           const inline = (el) => {
-            const blk = el.closest('p, figcaption, td, li');
+            const blk = el.closest('p, figcaption, td, li, dd');
             if (!blk) return false;
             if (blk.tagName === 'LI' && (!blk.closest('article, main') || blk.closest('nav, .nav'))) return false;
             const rest = blk.textContent.replace(el.textContent, '').trim();
@@ -100,13 +100,16 @@ for (const url of PAGES) {
           };
           for (const el of document.querySelectorAll('a, button, [role=button], summary, input, select')) {
             const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+            const ca = getComputedStyle(el, '::after');
+            const cover = ca.content !== 'none' && ca.position === 'absolute' && ca.top === '0px' && ca.left === '0px' && ca.right === '0px' && ca.bottom === '0px' && el.offsetParent;
+            const t = cover ? el.offsetParent.getBoundingClientRect() : r;
             if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none') continue;
             if (el.matches('input[type=hidden]')) continue;
             const label = (el.textContent.trim() || el.getAttribute('aria-label') || '').slice(0, 24);
             const id = `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${label}"`;
-            const size = `${r.width.toFixed(1)}x${r.height.toFixed(1)}`;
-            if (!inline(el) && (r.height < 24 - 0.01 || r.width < 24 - 0.01)) out.push(`<24px: ${id} ${size}`);
-            if (vw <= 1024 && (el.closest('.nav') || el.matches('.btn')) && r.height < 44 - 0.01) out.push(`<44px tall: ${id} ${size}`);
+            const size = `${t.width.toFixed(1)}x${t.height.toFixed(1)}`;
+            if (!inline(el) && (t.height < 24 - 0.01 || t.width < 24 - 0.01)) out.push(`<24px: ${id} ${size}`);
+            if (vw <= 1024 && (el.closest('.nav') || el.matches('.btn')) && t.height < 44 - 0.01) out.push(`<44px tall: ${id} ${size}`);
           }
           return out;
         }, vp.w);

@@ -67,6 +67,7 @@
       "h.h1": "Un robot que llama cada mañana a la línea de quejas de Nueva York",
       "h.lead": "Cada mañana a las 6:00 un robot llama a la línea de quejas de Nueva York para comprobar que sigue respondiendo igual.",
       "h.p": "311 es la línea telefónica de Nueva York para quejas de la ciudad. La API es esa misma línea, pero para aplicaciones. El robot la llama a las 06:00 hora de Colombia.",
+      "brk.schema.aria": "Esquema JSON: campos obligatorios",
       "h.stats.aria": "En cifras: 44 verificaciones, 5 tipos, todos los días a las 06:00 hora de Colombia",
       "h.s1": "verificaciones",
       "h.s2": "tipos",
@@ -229,7 +230,7 @@
         <h1 data-i18n="h.h1">A robot that calls New York's complaints line every morning</h1>
         <p class="pj-lead" data-i18n="h.lead">Every morning at 6:00 a robot calls New York's complaints line to check it still answers the same way.</p>
         <p class="pj-lead" data-i18n="h.p">311 is New York's phone line for city complaints. The API is that same line, but for apps. The robot calls it at 06:00 Colombia time.</p>
-        <ul class="stats" role="group" aria-label="In numbers: 44 checks, 5 kinds, every day at 06:00 Colombia time" data-i18n-attr="aria-label:h.stats.aria">
+        <ul class="stats" aria-label="In numbers: 44 checks, 5 kinds, every day at 06:00 Colombia time" data-i18n-attr="aria-label:h.stats.aria">
           <li class="stat"><b>44</b><span data-i18n="h.s1">checks</span></li>
           <li class="stat"><b>5</b><span data-i18n="h.s2">kinds</span></li>
           <li class="stat"><b>06:00</b><span data-i18n="h.s3">every day, Colombia time</span></li>
@@ -384,31 +385,31 @@
               <h3><span data-i18n="k.1.h">Smoke</span> <span class="kind-n">(3)</span></h3>
               <p class="kind-q" data-i18n="k.1.q">Does it pick up within 5 seconds?</p>
               <p data-i18n="k.1.e">The answer takes under 5 s.</p>
-              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_response_time_under_budget</code></p>
+              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_<wbr>response_<wbr>time_<wbr>under_<wbr>budget</code></p>
             </article>
             <article class="card">
               <h3><span data-i18n="k.2.h">Contract</span> <span class="kind-n">(5)</span></h3>
               <p class="kind-q" data-i18n="k.2.q">Does every answer fill in the same boxes?</p>
               <p data-i18n="k.2.e">created_date is declared as a timestamp.</p>
-              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_header_types_declare_timestamps</code></p>
+              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_<wbr>header_<wbr>types_<wbr>declare_<wbr>timestamps</code></p>
             </article>
             <article class="card">
               <h3><span data-i18n="k.3.h">Filters</span> <span class="kind-n">(12)</span></h3>
               <p class="kind-q" data-i18n="k.3.q">Did I get what I asked for?</p>
               <p data-i18n="k.3.e">With borough=BROOKLYN, every row is from Brooklyn.</p>
-              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_field_filter_borough</code></p>
+              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_<wbr>field_<wbr>filter_<wbr>borough</code></p>
             </article>
             <article class="card">
               <h3><span data-i18n="k.4.h">Negative</span> <span class="kind-n">(10)</span></h3>
               <p class="kind-q" data-i18n="k.4.q">Ask nonsense, get a clear "no", never wrong data.</p>
               <p data-i18n="k.4.e">A broken $where returns 400 with the code query.compiler.malformed.</p>
-              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_malformed_where_returns_compiler_error</code></p>
+              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_<wbr>malformed_<wbr>where_<wbr>returns_<wbr>compiler_<wbr>error</code></p>
             </article>
             <article class="card">
               <h3><span data-i18n="k.5.h">Offline</span> <span class="kind-n">(14)</span></h3>
               <p class="kind-q" data-i18n="k.5.q">Can I check without internet?</p>
               <p data-i18n="k.5.e">The schema rejects a record missing each of the 7 required boxes.</p>
-              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_schema_rejects_record_missing_required_field</code></p>
+              <p class="kind-ex"><span data-i18n="k.ex">Real example:</span> <code>test_<wbr>schema_<wbr>rejects_<wbr>record_<wbr>missing_<wbr>required_<wbr>field</code></p>
             </article>
           </div>
 
@@ -493,7 +494,7 @@ def test_schema_rejects_record_missing_required_field(fixture_records, schema, f
             <p class="brk-verdict is-pass" id="brk-verdict" aria-live="polite" data-i18n="b.pass">&#x2713; Pass</p>
             <button type="button" class="brk-reset" id="brk-reset" data-i18n="b.reset">Put all boxes back</button>
             <p class="brk-note" data-i18n="b.note">The check runs on this page, with no API call.</p>
-            <pre class="brk-schema"><code>"required": [
+            <pre class="brk-schema" tabindex="0" aria-label="JSON schema: required fields" data-i18n-attr="aria-label:brk.schema.aria"><code>"required": [
   "unique_key", "created_date", "agency", "agency_name",
   "complaint_type", "status", "borough"
 ]</code></pre>
