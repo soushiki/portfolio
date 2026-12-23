@@ -58,9 +58,10 @@ html[data-page="home"] .nav { padding-inline: clamp(16px, 4vw, 48px); }
 @keyframes tail { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 .blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
-.twl { transform-origin: 150px 115px; animation: ear 6.5s infinite; }
-.twr { transform-origin: 370px 115px; animation: ear 8s 2s infinite; }
+.twl { transform-origin: 159px 115px; animation: ear 6.5s infinite; }
+.twr { transform-origin: 361px 115px; animation: ear-r 8s 2s infinite; }
 @keyframes ear { 0%, 86%, 94%, 100% { transform: rotate(0); } 90% { transform: rotate(-9deg); } }
+@keyframes ear-r { 0%, 86%, 94%, 100% { transform: rotate(0); } 90% { transform: rotate(9deg); } }
 .dangle { transform-origin: 260px 318px; animation: dg 3.6s ease-in-out infinite; }
 @keyframes dg { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 .wl, .wr { transform-origin: 100px 100px; animation: flap 3.4s ease-in-out infinite; }
@@ -120,7 +121,7 @@ html[data-page="home"] .nav { padding-inline: clamp(16px, 4vw, 48px); }
 .open .kit .awake { display: inline; }
 .kit .twl, .kit .twr { animation: none; }
 .open .kit .twl { animation: ear 2.4s .5s infinite; }
-.open .kit .twr { animation: ear 3.1s 1.2s infinite; }
+.open .kit .twr { animation: ear-r 3.1s 1.2s infinite; }
 .lamp:not(.open) { cursor: pointer; }
 .lamp button { position: absolute; z-index: 2; left: 50%; top: 72%; transform: translate(-50%, -50%); width: max-content; max-width: min(150px, 96%); min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-radius: 10px; background: none; cursor: pointer; color: #15143A; font: 500 16px/1.2 'Tektur', sans-serif; }
 .lbl { position: relative; min-height: 28px; padding: 4px 8px; background: #F3F0FF; border-radius: 8px; border: 1px solid #B9A7FF; box-shadow: 0 3px 8px rgba(12,5,56,.5); display: block; text-align: center; }

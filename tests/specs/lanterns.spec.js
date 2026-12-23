@@ -145,3 +145,24 @@ test('10 every link of the old cards is in the project notes', async ({ page }) 
     gh + 'data-science/tree/main/projects/colombia-theft-quality', 'https://soushiki.github.io/data-science/colombia-theft-quality/',
   ]) expect(hrefs, u).toContain(u);
 });
+
+test('11 the whole ear twitches, not only its pink inside; calm and reduced motion stop it', async ({ page }) => {
+  // For the element that carries the ear animation: what it holds, and the animation it runs.
+  const ears = (sel) => page.locator(`${sel} .twl, ${sel} .twr`).evaluateAll((a) => a.map((e) => ({
+    pink: !!e.matches('[fill="#FFAFD8"]') || !!e.querySelector('[fill="#FFAFD8"]'),
+    glass: !!e.querySelector('image[href$="glass.webp"]'),
+    rim: !!e.querySelector(':scope > path[stroke^="url("]'),
+    anim: getComputedStyle(e).animationName,
+  })));
+  for (const [url, sel, names] of [['/index.html', '.hero-cat', ['ear', 'ear-r']], ['/services.html', '.pg-kit', ['pg-ear', 'pg-ear-r']]]) {
+    const whole = { pink: true, glass: true, rim: true };
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(url + '?lang=en&motion=full', { waitUntil: 'load' });
+    expect(await ears(sel), url).toEqual(names.map((anim) => ({ ...whole, anim })));
+    await page.goto(url + '?lang=en&motion=calm', { waitUntil: 'load' });
+    expect((await ears(sel)).map((e) => e.anim), url + ' calm').toEqual(['none', 'none']);
+    await page.goto(url + '?lang=en&motion=full', { waitUntil: 'load' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect((await ears(sel)).map((e) => e.anim), url + ' reduced').toEqual(['none', 'none']);
+  }
+});

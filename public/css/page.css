@@ -29,12 +29,13 @@
 @media (prefers-reduced-motion: no-preference) {
     html:not(.motion-calm) .pg-kit .tw { animation: pg-tw 4.2s ease-in-out infinite; }
     html:not(.motion-calm) .pg-kit .blink { transform-box: fill-box; transform-origin: center; animation: pg-blink 5s infinite; }
-    html:not(.motion-calm) .pg-kit .twl { transform-origin: 150px 115px; animation: pg-ear 2.4s .5s infinite; }
-    html:not(.motion-calm) .pg-kit .twr { transform-origin: 370px 115px; animation: pg-ear 3.1s 1.2s infinite; }
+    html:not(.motion-calm) .pg-kit .twl { transform-origin: 159px 115px; animation: pg-ear 2.4s .5s infinite; }
+    html:not(.motion-calm) .pg-kit .twr { transform-origin: 361px 115px; animation: pg-ear-r 3.1s 1.2s infinite; }
 }
 @keyframes pg-tw { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
 @keyframes pg-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
 @keyframes pg-ear { 0%, 86%, 94%, 100% { transform: rotate(0); } 90% { transform: rotate(-9deg); } }
+@keyframes pg-ear-r { 0%, 86%, 94%, 100% { transform: rotate(0); } 90% { transform: rotate(9deg); } }
 
 /* ---------- Facts strip ---------- */
 .pg-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 56px 0 0; padding: 0; list-style: none; }
