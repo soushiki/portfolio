@@ -29,6 +29,11 @@ for (const [url, [target, en, es]] of Object.entries(PAGES)) {
     expect(Math.round((await page.locator('.nav').boundingBox()).height)).toBe(74);
     await expect(page.locator('.nav-brand')).toHaveText('Sebastian Herrera');
     for (const s of ['.nav-brand', '.nav .lang-toggle', '.nav-resume']) await expect(page.locator(s), s).toBeVisible();
+    // the same two links on every page (services adds its own Contact)
+    const top = await page.locator('#nav-links li:not(.hm):not(.menu3d) a').evaluateAll((l) => l.map((x) => [x.textContent, new URL(x.href).pathname + new URL(x.href).hash]));
+    const own = url === '/services.html';
+    expect(top.slice(0, 2)).toEqual([['Projects', '/index.html#projects'], ['Services', own ? '/services.html#top' : '/services.html']]);
+    expect(top.length).toBe(own ? 3 : 2);
     await expect(page.locator('main')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('.pg-back')).toHaveCount(1);
@@ -51,6 +56,7 @@ for (const [url, [target, en, es]] of Object.entries(PAGES)) {
   test(`2 Spanish: back link and footer: ${url}`, async ({ page }) => {
     await open(page, url, 1280, 'es');
     await expect(page.locator('.pg-back')).toHaveText(es, { useInnerText: true });
+    expect((await page.locator('#nav-links li:not(.hm):not(.menu3d) a').allTextContents()).slice(0, 2)).toEqual(['Proyectos', 'Servicios']);
     await expect(page.locator('.pg-foot nav a')).toHaveText(['Correo', 'WhatsApp', 'LinkedIn', 'GitHub', 'Hoja de vida', 'Versión 3D']);
     await page.locator('.lang-toggle').click();
     await expect(page.locator('.pg-back')).toHaveText(en, { useInnerText: true });
@@ -104,3 +110,16 @@ for (const [url, [target, en, es]] of Object.entries(PAGES)) {
     expect(await running()).toBe(0);
   });
 }
+
+// The More buttons are removed and added again to measure the text. WebKit moved the scroll up by one button.
+test('7 the page end stays in place when the More buttons are rebuilt', async ({ page }) => {
+  await open(page, '/services.html', 320, 'es');
+  await page.waitForTimeout(300);
+  await expect(page.locator('.more-btn').first()).toBeAttached();
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  const y = await page.evaluate(() => scrollY);
+  const old = await page.locator('.more-btn').first().elementHandle();
+  await page.evaluate(() => window.dispatchEvent(new Event('load')));
+  await expect.poll(() => old.evaluate((b) => b.isConnected)).toBe(false);
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+});

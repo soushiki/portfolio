@@ -9,6 +9,7 @@
   var lastW = -1, n = 0, timer;
   function t(k, f) { return window.I18N ? window.I18N.t(k, f) : f; }
   function build() {
+    var y = window.scrollY;
     document.querySelectorAll('.more-btn').forEach(function (b) { b.remove(); });
     document.querySelectorAll('.is-clamped').forEach(function (e) { e.classList.remove('is-clamped'); });
     lastW = window.innerWidth;
@@ -30,6 +31,8 @@
       });
       el.insertAdjacentElement('afterend', b);
     });
+    // WebKit scrolls up while the buttons are gone (the page is shorter for a moment): go back.
+    if (window.scrollY !== y) window.scrollTo({ top: y, behavior: 'instant' });
   }
   function later() { clearTimeout(timer); timer = setTimeout(build, 60); }
   window.addEventListener('resize', function () { if (window.innerWidth !== lastW) later(); });
