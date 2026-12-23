@@ -83,6 +83,8 @@ test('4 Tab opens the focused lantern even with a resting mouse on another', asy
   test.skip(browserName === 'webkit', 'Playwright WebKit does not Tab to links (Safari default)');
   await open(page, 1280);
   const b = await tile(page, 'webqa').boundingBox();
+  await page.waitForTimeout(300);
+  await page.mouse.move(b.x + b.width / 2 - 8, b.y + b.height / 2);
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await settled(page);
   await tile(page, 'mino').locator('button').focus();
@@ -242,6 +244,8 @@ for (const w of [1000, 1280]) {
             if (window.seen.at(-1) !== now) window.seen.push(now);
           }).observe(document.querySelector('#projects .rows'), { subtree: true, attributeFilter: ['class'] });
         });
+        await page.waitForTimeout(300);
+        await page.mouse.move(x - 8, y);
         await page.mouse.move(x, y);
         for (let i = 1; i <= 26; i++) {
           await page.mouse.move(x + (i % 2), y);
@@ -294,4 +298,100 @@ test('17 opening animates transform only; calm and reduced motion animate nothin
   const own = (await openedAnimations(page)).filter((a) => a.script);
   expect(own.length).toBeGreaterThan(0);
   expect([...new Set(own.flatMap((a) => a.props))]).toEqual(['transform']);
+});
+
+// The mouse during and after a scroll (2026-12-23).
+test.describe('mouse and scroll', () => {
+  const show = async (page) => {
+    await open(page, 1366, 768, 'lang=en&motion=full');
+    await page.waitForTimeout(400);
+  };
+  const middle = async (page, k) => {
+    const b = await kitty(page, k).boundingBox();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const pupils = (page, sel = '#main [data-pupil]') => page.locator(sel).evaluateAll((a) => a.map((p) => p.style.transform));
+
+  // A hand on a mouse wheel: one notch every 130 ms from the top of the page, while the mouse shakes 1-6 px.
+  test('18 a shaking mouse during a wheel scroll opens no gem and the page never goes back', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 950 });
+    await page.goto('/index.html?lang=en&motion=full', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const x = 1920 * 0.45, y = 950 * 0.55;
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(600);
+    await page.evaluate(() => {
+      window.seen = [];
+      window.ys = [];
+      new MutationObserver(() => {
+        const now = [...document.querySelectorAll('[data-tile].open')].map((e) => e.dataset.tile).join();
+        if (now !== 'mino') window.seen.push(now + ' @ ' + Math.round(scrollY));
+      }).observe(document.querySelector('#projects .rows'), { subtree: true, attributeFilter: ['class'] });
+      (function f() { window.ys.push(window.scrollY); requestAnimationFrame(f); })();
+    });
+    for (let i = 0; i < 14; i++) {
+      await page.mouse.wheel(0, 100);
+      for (let k = 0; k < 5; k++) {
+        await page.mouse.move(x + ((i * 2) % 5) + (k % 3), y + ((i + k) % 4));
+        await page.waitForTimeout(26);
+      }
+    }
+    const r = await page.evaluate(() => ({ seen: window.seen, ys: window.ys, top: document.querySelector('#projects').getBoundingClientRect().top }));
+    expect(r.seen).toEqual([]);
+    expect(r.ys.filter((v, i) => i && v < r.ys[i - 1] - 0.5), 'scrollY went down').toEqual([]);
+    expect(r.top, 'the scroll went past the top of #projects').toBeLessThan(0);
+  });
+
+  test('19 after 400 ms at rest, a 10 px move on a closed gem opens it', async ({ page }) => {
+    await show(page);
+    await page.mouse.wheel(0, 40);
+    await page.waitForTimeout(400);
+    const p = await middle(page, 'nyc');
+    await page.mouse.move(p.x - 5, p.y);
+    await page.mouse.move(p.x + 5, p.y, { steps: 5 });
+    await expect.poll(() => openKeys(page)).toEqual(['nyc']);
+  });
+
+  test('20 a click right after a scroll opens the gem', async ({ page }) => {
+    await show(page);
+    const y0 = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 40);
+    await page.waitForFunction((y) => scrollY >= y + 40, y0); // the wheel call returns before the page has moved
+    const p = await middle(page, 'nyc');
+    await page.mouse.click(p.x, p.y);
+    expect(await openKeys(page)).toEqual(['nyc']);
+  });
+
+  test('21 on #intro only the cats on screen move their eyes', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/index.html?lang=en&motion=full', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+    await page.mouse.move(100, 100);
+    await page.mouse.move(300, 500, { steps: 3 });
+    await expect.poll(async () => (await pupils(page, '#intro [data-pupil]')).every(Boolean)).toBe(true);
+    expect((await pupils(page, '#intro [data-pupil]')).length).toBeGreaterThan(0);
+    const off = await page.locator('#main [data-pupil]').evaluateAll((a) => a
+      .filter((p) => { const r = p.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth; })
+      .map((p) => p.style.transform));
+    expect(off.length).toBeGreaterThan(0);
+    expect(off.filter(Boolean)).toEqual([]);
+    expect(await page.locator('#main').evaluate((m) => m.style.getPropertyValue('--dx'))).toBe('');
+  });
+
+  test('22 the eyes rest during a wheel scroll', async ({ page }) => {
+    await show(page);
+    await page.mouse.move(300, 300);
+    await page.mouse.move(400, 400, { steps: 3 });
+    await expect.poll(async () => (await pupils(page)).some(Boolean)).toBe(true);
+    await page.mouse.wheel(0, 20);
+    await page.waitForTimeout(50);
+    const before = await pupils(page);
+    for (let i = 0; i < 12; i++) {
+      await page.mouse.wheel(0, 20);
+      await page.mouse.move(400 + i * 20, 400 - i * 10);
+      await page.waitForTimeout(40);
+      expect(await pupils(page), 'notch ' + i).toEqual(before);
+    }
+  });
 });

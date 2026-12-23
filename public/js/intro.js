@@ -68,7 +68,8 @@
   var els = ['intro', 'projects'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
   if (els.length < 2) return;
   var lastI = els.length - 1;
-  var gliding = false, raf = 0, lockUntil = 0, lastWheel = 0, acc = 0;
+  var gliding = false, raf = 0, lockUntil = 0, lockMax = 0, lastWheel = 0, acc = 0;
+  var glideTo = 0, glideDir = 0, extra = 0, wheelDir = 0, quiet = 120;
   var touch = null, pendingPanel = -1, edgeTimer = 0, nativeTo = null;
 
   // Keep --nav-h equal to the real sticky nav height (it wraps to 66px on some widths), so the panel
@@ -93,7 +94,7 @@
     return out;
   }
   window.__introSnap = { stops: function () { return flat(layout()); } };
-  var coarse = window.matchMedia('(pointer: coarse) and (min-height: 501px)');
+  var coarse = window.matchMedia('(pointer: coarse) and (min-height: 31.3125em)');
   // Touch snap zone: html.snap-intro while the #projects top is at or below the nav (CSS mandatory snap is on
   // only then, inside the coarse media query). Below it the page scrolls freely, like the mouse slider.
   var projEl = document.getElementById('projects'), hashFix = null, hold = false, holdTimer = 0, snapRaf = 0;
@@ -172,32 +173,57 @@
   // Can a move from y in direction dir still go inside that tall panel's range?
   function inward(st, i, y, dir) { return dir > 0 ? y < st[i].bottom - 2 : y > st[i].top + 2; }
 
+  // Index of a panel at most 15% taller than the screen that has an edge at y, or -1.
+  function smallEdge(st, y) {
+    var vis = innerHeight - navH();
+    for (var i = 0; i < lastI; i++) {
+      var over = st[i].bottom - st[i].top;
+      if (over > 2 && over <= vis * 0.15 && (Math.abs(y - st[i].bottom) <= 2 || Math.abs(y - st[i].top) <= 2)) return i;
+    }
+    return -1;
+  }
+
   function cancelGlide() { if (gliding) { cancelAnimationFrame(raf); gliding = false; } }
   function glide(target) {
     cancelGlide();
-    var from = scrollY, t0 = performance.now(), dur = calm() ? 600 : 450;
+    var from = scrollY, t0 = performance.now(), prev = t0, slow = 0, dur = calm() ? 600 : 450;
     if (Math.abs(target - from) < 1) return;
-    gliding = true; acc = 0;
+    gliding = true; acc = 0; extra = 0; glideTo = target; glideDir = target > from ? 1 : -1;
     (function step(now) {
-      var k = Math.min(1, (now - t0) / dur), e = calm() ? (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2) : 1 - Math.pow(1 - k, 3);
+      slow = Math.max(slow, now - prev); prev = now;
+      // The first frame's clock can be older than t0: without the 0 the page would first jump backwards.
+      var k = Math.max(0, Math.min(1, (now - t0) / dur)), e = calm() ? (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2) : 1 - Math.pow(1 - k, 3);
       window.scrollTo({ top: from + (target - from) * e, behavior: 'instant' });
       if (k < 1) raf = requestAnimationFrame(step);
-      else { gliding = false; lockUntil = performance.now() + 200; }
+      else {
+        // A slow page gets its wheel events in batches, two slow frames apart at most: wait that long before a scroll counts as new.
+        quiet = Math.max(120, Math.min(400, slow * 2));
+        gliding = false; lockUntil = performance.now() + Math.max(200, quiet); lockMax = performance.now() + 700;
+      }
     })(t0);
   }
 
   window.addEventListener('wheel', function (e) {
     if (off() || e.ctrlKey || e.deltaY === 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     var dir = e.deltaY > 0 ? 1 : -1, st = layout(), y = scrollY;
-    if (!active(st, y, dir)) return;
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
     var now = performance.now(), gap = now - lastWheel;
-    lastWheel = now;
-    if (gliding || now < lockUntil) { // eat trackpad inertia
-      e.preventDefault();
-      lockUntil = Math.max(lockUntil, now + 120);
+    lastWheel = now; wheelDir = dir;
+    // The rest of a fast scroll is ignored, also after landing on #projects: until 120 ms (longer on a slow page) without a wheel event,
+    // and never more than 700 ms after landing. A scroll the other way after landing counts at once.
+    if (gliding || (now < lockUntil && dir === glideDir)) {
+      if (e.cancelable) { e.preventDefault(); if (!gliding) wheelDir = 0; }
+      lockUntil = Math.min(lockMax, Math.max(lockUntil, now + quiet));
+      if (dir === glideDir) {
+        extra += Math.abs(dy);
+        // A panel only a little taller than the screen: a fast scroll goes on to the next section, one notch still stops at its edge.
+        var si = smallEdge(st, glideTo), on = si < 0 || extra < 150 ? null : dir > 0 ? st[si + 1].top : st[si].top;
+        if (on !== null && (on - glideTo) * dir > 2) glide(on);
+      }
       return;
     }
-    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    if (!active(st, y, dir)) return;
+    if (!e.cancelable) return; // the browser is already scrolling: settleWheel puts the page on a section when it stops
     var fi = freeIdx(st, y);
     if (fi >= 0 && inward(st, fi, y, dir)) {
       // Smooth native scrolling lags behind the wheel, so add up where the queued scroll will end.
@@ -265,10 +291,21 @@
     if (y > p.bottom + 2) glide(p.bottom);
     else if (y < p.top - 2) glide(p.top);
   }
-  if ('onscrollend' in window) window.addEventListener('scrollend', settleEdge);
-  else window.addEventListener('scroll', function () { clearTimeout(edgeTimer); edgeTimer = setTimeout(settleEdge, 140); }, { passive: true });
+  // After a wheel scroll that came to rest between two sections: finish the move. Less than a quarter screen above #projects goes back to it.
+  function settleWheel() {
+    var dir = wheelDir;
+    if (!dir || gliding || touch || hold || off()) return;
+    wheelDir = 0;
+    var st = layout(), y = scrollY, pt = st[lastI].top;
+    if (y >= pt - 2 || freeIdx(st, y) >= 0) return;
+    var t = dir < 0 && pt - y < innerHeight / 4 ? pt : nextStop(st, y, dir);
+    if (t !== null) glide(t);
+  }
+  function settle() { settleEdge(); settleWheel(); }
+  if ('onscrollend' in window) window.addEventListener('scrollend', settle);
+  else window.addEventListener('scroll', function () { clearTimeout(edgeTimer); edgeTimer = setTimeout(settle, 140); }, { passive: true });
 
-  window.addEventListener('pointerdown', cancelGlide, { passive: true });
+  window.addEventListener('pointerdown', function () { cancelGlide(); wheelDir = 0; }, { passive: true });
 
   window.addEventListener('keydown', function (e) {
     if (off() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;

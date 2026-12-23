@@ -49,7 +49,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .ct-lead { margin: 0 auto var(--s4); max-width: 44ch; color: var(--muted); }
 /* Hours-saved calculator */
 #panel-tools .offers { grid-template-columns: minmax(260px, 1fr) 2fr; align-items: stretch; }
-@media (max-width: 1024px) { #panel-tools .offers { grid-template-columns: 1fr; } }
+@media (max-width: 64em) { #panel-tools .offers { grid-template-columns: 1fr; } }
 .calc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); align-items: start; }
 .calc-field label { display: block; margin: 0 0 var(--s1); }
 .calc-field input { width: 100%; min-height: 44px; padding: var(--s2) var(--s3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
@@ -58,15 +58,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 #calc-out { display: block; margin-top: var(--s3); font-size: 1.25rem; min-height: 4rem; }
 .offer .calc-note { margin-top: var(--s2); }
 .calc-note a { text-decoration: underline; }
-@media (max-width: 600px) { .calc-fields { grid-template-columns: 1fr; } }
-@media (max-width: 400px) { .offer.calc h4 { min-height: 2lh; } }
+@media (max-width: 37.5em) { .calc-fields { grid-template-columns: 1fr; } }
+@media (max-width: 25em) { .offer.calc h4 { min-height: 2lh; } }
 
 /* Phone */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
     .tab { padding: 0 .4rem; }
 }
-@media (max-height: 500px) { .nav { position: relative; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
 
 /* Prices: always in the HTML; hidden only when JS is running and the list is closed. */
@@ -85,7 +84,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 a.pending[aria-disabled="true"] { cursor: not-allowed; text-decoration: line-through; }
 
 /* Phone rhythm (<= 600px) */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
     #prices-section .btn, #prices-section .price-toggle { width: 100%; justify-content: center; }
     .hero-shot figcaption { display: none; }
     .section h2 { font-size: 1.6rem; margin-bottom: var(--s2); }
@@ -108,4 +107,11 @@ a.pending[aria-disabled="true"] { cursor: not-allowed; text-decoration: line-thr
 .copy-inline:hover { background: var(--surface); color: var(--text); }
 .copy-inline:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .copy-inline[data-state="done"] { color: var(--accent); }
-@media (max-width: 380px) { .copy-inline .fa-copy { display: inline-block; } } /* styles.css hides .copy-email .fa-copy at <=380px; the icon is this button's only visible label */
+@media (max-width: 23.75em) { .copy-inline .fa-copy { display: inline-block; } } /* styles.css hides .copy-email .fa-copy at <=380px; the icon is this button's only visible label */
+
+/* Very large text on a phone, see styles.css */
+@media (max-width: 18em) {
+    .contact-list { grid-template-columns: minmax(0, 1fr); }
+    .contact-list dd { flex-wrap: wrap; }
+    .contact-list dd a { min-width: 0; overflow-wrap: anywhere; }
+}

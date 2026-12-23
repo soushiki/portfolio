@@ -126,3 +126,65 @@ test.describe('mouse slider unchanged', () => {
     expect(Math.abs(stops[0])).toBe(0);
   });
 });
+
+// Many fast wheel notches (2026-12-23): sent without waiting for the page, like a real wheel.
+test.describe('fast wheel', () => {
+  const SIZES = [[1280, 720], [1366, 650]];
+
+  async function open(page, w, h) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(URL_EN + '&motion=full', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(800);
+    await page.mouse.move(w / 2, h / 2);
+    return page.evaluate(() => window.__introSnap.stops());
+  }
+
+  // Sends n notches of 100 px, 25 ms apart, and returns the largest move against the direction, frame by frame.
+  async function burst(page, dir, n) {
+    await page.evaluate(() => {
+      window.__ys = [];
+      window.__rec = true;
+      (function f() { window.__ys.push(window.scrollY); if (window.__rec) requestAnimationFrame(f); })();
+    });
+    const sent = [];
+    for (let i = 0; i < n; i++) {
+      sent.push(page.mouse.wheel(0, dir * 100));
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    await Promise.all(sent);
+    await settle(page);
+    const ys = await page.evaluate(() => { window.__rec = false; return window.__ys; });
+    return ys.reduce((back, y, i) => (i ? Math.max(back, (ys[i - 1] - y) * dir) : back), 0);
+  }
+  const y = (page) => page.evaluate(() => window.scrollY);
+
+  for (const [w, h] of SIZES) {
+    test(`a fast burst down lands on #projects and back up at the top, ${w}x${h}`, async ({ page }) => {
+      const stops = await open(page, w, h);
+      const pt = stops[stops.length - 1];
+      expect(await burst(page, 1, 25), 'moved backwards').toBeLessThanOrEqual(1);
+      expect(Math.abs((await y(page)) - pt)).toBeLessThanOrEqual(2);
+      await page.waitForTimeout(900);
+      expect(await burst(page, -1, 25), 'moved backwards').toBeLessThanOrEqual(1);
+      expect(await y(page)).toBeLessThanOrEqual(2);
+    });
+
+    test(`after landing and a pause the wheel is not locked, ${w}x${h}`, async ({ page }) => {
+      const stops = await open(page, w, h);
+      const pt = stops[stops.length - 1];
+      await burst(page, 1, 25);
+      await page.waitForTimeout(900);
+      await page.mouse.wheel(0, 100);
+      await expect.poll(() => y(page)).toBeGreaterThan(pt + 2);
+    });
+  }
+
+  test('one notch still stops at the edge of a panel taller than the screen', async ({ page }) => {
+    const stops = await open(page, 1366, 650);
+    test.skip(stops.length !== 3, `no in-between stop here: ${stops}`);
+    await burst(page, 1, 1);
+    await page.waitForTimeout(500);
+    expect(Math.abs((await y(page)) - stops[1])).toBeLessThanOrEqual(2);
+  });
+});

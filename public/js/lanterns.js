@@ -7,6 +7,7 @@
   var tiles = root.querySelectorAll('[data-tile]');
   var timer = 0, next = null;
   var running = [], mx = -1, my = -1, hoverAt = null, was = null;
+  var scrolled = -1e4, rest = null;
 
   function still() {
     return document.documentElement.classList.contains('motion-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,12 +96,18 @@
   // No hover on phones; only a real mouse movement counts, so a tile that scrolls under a resting pointer stays closed.
   root.addEventListener('mousemove', function (e) {
     mx = e.clientX; my = e.clientY;
-    if (matchMedia('(max-width:759px)').matches || (!e.movementX && !e.movementY)) return;
+    if (matchMedia('(max-width:47.4375em)').matches || (!e.movementX && !e.movementY)) return;
     if (hoverAt && Math.hypot(mx - hoverAt.x, my - hoverAt.y) < 40) return;
     hoverAt = null;
+    // A hand on the wheel shakes the mouse: after a scroll, wait for 250 ms of rest and then a movement of 6 px.
+    if (performance.now() - scrolled < 250) return;
+    if (rest === true) rest = { x: mx, y: my };
+    if (rest && Math.hypot(mx - rest.x, my - rest.y) < 6) return;
+    rest = null;
     var t = tileOf(e), n = t && !t.classList.contains('open') ? t : null;
     if (n !== next) wait(n);
   });
+  addEventListener('scroll', function () { scrolled = performance.now(); rest = true; wait(null); }, { passive: true });
   root.addEventListener('mouseout', function (e) {
     var t = tileOf(e);
     if (t && !t.contains(e.relatedTarget)) wait(null);
@@ -115,7 +122,7 @@
     var t = tileOf(e), before = was;
     was = null;
     pick(e);
-    if (t && before && before !== t && !e.target.closest('a') && matchMedia('(max-width:759px)').matches) centre(t);
+    if (t && before && before !== t && !e.target.closest('a') && matchMedia('(max-width:47.4375em)').matches) centre(t);
   });
 
   // The kitty on the side bar's 3D button is the Bolívar one. Its <defs> stay with the original (ids stay unique).
@@ -128,21 +135,46 @@
     spot.appendChild(cat);
   }
 
-  var x = 0, y = 0, raf = 0;
+  // Eyes of the cats on screen follow the pointer; the stars drift only in the lantern under it. Nothing moves during a scroll.
+  var x = 0, y = 0, raf = 0, lit = null, cats = [], sees = null;
+  Array.prototype.forEach.call(main.querySelectorAll('[data-pupil]'), function (p) {
+    var svg = p.closest('svg'), c = cats.filter(function (o) { return o.svg === svg; })[0];
+    if (!c) cats.push(c = { svg: svg, seen: !('IntersectionObserver' in window), pupils: [] });
+    c.pupils.push(p);
+  });
+  if ('IntersectionObserver' in window) {
+    sees = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { cats.forEach(function (c) { if (c.svg === e.target) c.seen = e.isIntersecting; }); });
+    });
+    cats.forEach(function (c) { sees.observe(c.svg); });
+  }
+  function part(v) { return Math.max(-7, Math.min(7, v)); }
+  function drift(t) {
+    if (!t) { lit = null; return; }
+    if (!lit || lit.t !== t) lit = { t: t, x: x, y: y, dx: t.driftX || 0, dy: t.driftY || 0 };
+    t.driftX = part(lit.dx + (lit.x - x) / innerWidth * 14);
+    t.driftY = part(lit.dy + (lit.y - y) / innerHeight * 14);
+    var fx = t.querySelector('.fx');
+    fx.style.setProperty('--dx', t.driftX + 'px');
+    fx.style.setProperty('--dy', t.driftY + 'px');
+  }
   function look() {
     raf = 0;
-    main.style.setProperty('--dx', (0.5 - x / innerWidth) * 14 + 'px');
-    main.style.setProperty('--dy', (0.5 - y / innerHeight) * 14 + 'px');
-    Array.prototype.forEach.call(main.querySelectorAll('[data-pupil]'), function (p) {
-      var r = p.getBoundingClientRect();
-      var dx = x - (r.x + r.width / 2), dy = y - (r.y + r.height / 2);
+    if (performance.now() - scrolled < 150) return;
+    var todo = [];
+    // First read every position, then write: one layout per frame.
+    cats.forEach(function (c) { if (c.seen) c.pupils.forEach(function (p) { todo.push([p, box(p)]); }); });
+    todo.forEach(function (o) {
+      var r = o[1], dx = x - (r.x + r.width / 2), dy = y - (r.y + r.height / 2);
       var d = Math.hypot(dx, dy) || 1, k = Math.min(6, d / 20) / d;
-      p.style.transform = 'translate(' + dx * k + 'px,' + dy * k + 'px)';
+      o[0].style.transform = 'translate(' + dx * k + 'px,' + dy * k + 'px)';
     });
+    drift(over);
   }
+  var over = null;
   main.addEventListener('mousemove', function (e) {
-    if (still()) return;
-    x = e.clientX; y = e.clientY;
+    if (still() || performance.now() - scrolled < 150) return;
+    x = e.clientX; y = e.clientY; over = tileOf(e);
     if (!raf) raf = requestAnimationFrame(look);
   });
 

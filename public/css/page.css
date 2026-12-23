@@ -75,9 +75,9 @@
 .pg-foot a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .pg-hire a { justify-content: flex-start; }
 /* from here the page margin alone is wider than the badge */
-@media (min-width: 1600px) { .pg-foot { padding-bottom: 24px; } }
+@media (min-width: 100em) { .pg-foot { padding-bottom: 24px; } }
 
-@media (max-width: 899px) {
+@media (max-width: 56.1875em) {
     .pg-top { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .pg-pic { margin-top: 116px; }
     .pg-kit { width: 88px; }
@@ -86,10 +86,17 @@
     .pg-steps li { padding: 0 0 24px 44px; }
     .pg-steps li::before { left: 13px; right: auto; top: 32px; bottom: 4px; border-top: 0; border-left: 1.5px dashed var(--cyan); }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
     .pg-hero { padding-bottom: 40px; }
     .pg-lead { font-size: 1rem; }
     .pg-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
     .pg-actions .btn { width: 100%; }
     .pg-panel { padding: 40px 0 48px; border-radius: 28px 28px 0 0; }
+}
+
+/* Very large text on a phone, see styles.css */
+@media (max-width: 18em) {
+    .wrap, .pg-wrap { padding-inline: 16px; }
+    .pg-facts, .pg-facts:has(> :nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr); }
+    .pg-steps li { padding-left: 36px; }
 }

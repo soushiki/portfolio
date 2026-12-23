@@ -28,16 +28,16 @@ html[data-page="home"] .nav { padding-inline: clamp(16px, 4vw, 48px); }
 #intro .hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 12px; margin-top: 24px; width: auto; }
 #intro .btn, .info .btn { justify-content: center; min-height: 48px; padding: 8px 24px; font-weight: 700; text-align: center; }
 .btn .tile-sized { justify-items: center; }
-@media (max-width: 759px) {
+@media (max-width: 47.4375em) {
   .hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: end; }
   .hero-text { padding-bottom: 8px; }
 }
 /* Sizes and positions (mockup H): text and cat sit together at the bottom of the first screen */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   #intro .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
   #intro .hero-actions .btn { width: 100%; }
 }
-@media (min-width: 760px) and (max-width: 1199px) {
+@media (min-width: 47.5em) and (max-width: 74.9375em) {
   .hero-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 8px; }
   .hero-text { align-self: end; padding-bottom: 88px; }
   .hero-art { padding-right: 44px; }
@@ -45,7 +45,7 @@ html[data-page="home"] .nav { padding-inline: clamp(16px, 4vw, 48px); }
   #intro h1 { font-size: clamp(48px, min(9vw, 19cqw), 120px); }
   #intro .hero-actions .btn { padding-inline: 18px; }
 }
-@media (min-width: 1200px) {
+@media (min-width: 75em) {
   .hero-text { align-self: end; padding-bottom: 96px; }
   .hero-art-in { max-width: 540px; }
 }
@@ -155,7 +155,7 @@ html[data-page="home"] .nav { padding-inline: clamp(16px, 4vw, 48px); }
   .lamp.open::before { left: 0; right: 0; }
   .lamp.open { grid-column: 1 / -1; margin-top: 92px; height: auto; padding-bottom: 20px; }
 }
-@media (max-width: 759px) {
+@media (max-width: 47.4375em) {
   .hint:not(.hint-tap) { display: none; }
   .hint-tap { display: grid; }
   .info .btn { padding: 4px 10px; font-size: 15px; }
@@ -186,27 +186,27 @@ html.motion-calm .shelf-section *, html.motion-calm .shelf-section *::before, ht
 }
 
 /* ---------- One left edge (601px and wider): header, every section and the footer start at --gutter ---------- */
-@media (min-width: 601px) {
+@media (min-width: 37.5625em) {
   html[data-page="home"] { --side: clamp(16px, 4vw, 48px); --out: max(0px, calc((100vw - 1776px) / 2)); --gutter: calc(var(--side) + var(--out)); }
   html[data-page="home"] .nav { padding-inline: var(--gutter); }
   html[data-page="home"] #intro, html[data-page="home"] .shelf-section, html[data-page="home"] .panel-wide, html[data-page="home"] .section { padding-left: var(--gutter); padding-right: var(--side); }
   html[data-page="home"] .section, html[data-page="home"] .footer { max-width: none; margin-inline: 0; }
   html[data-page="home"] .footer { padding-left: var(--gutter); }
 }
-@media (min-width: 1200px) and (min-height: 561px) {
+@media (min-width: 75em) and (min-height: 35.0625em) {
   html[data-page="home"] main, html[data-page="home"] .footer { padding-right: calc(232px + var(--out)); }
   html[data-page="home"] .rail { right: var(--out); }
 }
-@media (min-width: 601px) and (max-width: 1199px) and (min-height: 561px) {
+@media (min-width: 37.5625em) and (max-width: 74.9375em) and (min-height: 35.0625em) {
   html[data-page="home"] main, html[data-page="home"] .footer { padding-right: calc(88px + var(--out)); }
   html[data-page="home"] .rail { right: var(--out); }
 }
 /* tall screens: the hero stops at 860px */
-@media (min-width: 1200px) and (min-height: 501px) {
+@media (min-width: 75em) and (min-height: 31.3125em) {
   html[data-page="home"] #intro { min-height: min(calc(100svh - var(--nav-h)), 860px); }
 }
 /* hero buttons: where the two do not fit in one row, stack them at one width */
-@media (min-width: 601px) {
+@media (min-width: 37.5625em) {
   @container (max-width: 397px) {
     #intro .hero-actions { display: grid; grid-template-columns: max-content; justify-content: start; }
   }
@@ -214,14 +214,14 @@ html.motion-calm .shelf-section *, html.motion-calm .shelf-section *::before, ht
 /* the sections are wider now: running text keeps a readable line */
 html[data-page="home"] :is(.tile-sub, .tile-foot, .earlier-list li) { max-width: 75ch; }
 /* The shelf background reaches both sides, behind the rail; its content does not move */
-@media (min-width: 601px) and (min-height: 561px) {
+@media (min-width: 37.5625em) and (min-height: 35.0625em) {
   html[data-page="home"] { --railw: 88px; }
   html[data-page="home"] .shelf-section { margin-right: calc(-1 * (var(--railw) + var(--out))); padding-right: calc(var(--side) + var(--railw) + var(--out)); }
 }
-@media (min-width: 1200px) and (min-height: 561px) {
+@media (min-width: 75em) and (min-height: 35.0625em) {
   html[data-page="home"] { --railw: 232px; }
 }
 /* tall tablets: the hero stops at 760px, so the name does not sink under an empty sky */
-@media (min-width: 601px) and (max-width: 1199px) and (min-height: 835px) {
+@media (min-width: 37.5625em) and (max-width: 74.9375em) and (min-height: 52.1875em) {
   html[data-page="home"] #intro { min-height: 760px; }
 }
