@@ -54,7 +54,7 @@ test.describe('touch snap', () => {
     expect(await snapType(page)).toContain('mandatory');
   });
 
-  test('snap-align only on the intro panels and #projects', async ({ page }) => {
+  test('snap-align only on #intro and #projects', async ({ page }) => {
     const al = await page.evaluate(() => {
       const o = {};
       for (const s of ['#intro', '#build', '#proof', '#projects', '#now', '#how', '#more', '#skills', '#contact', '.footer']) {
@@ -63,8 +63,8 @@ test.describe('touch snap', () => {
       }
       return o;
     });
-    for (const s of ['#intro', '#build', '#proof', '#projects']) expect(al[s], s).toBe('start');
-    for (const s of ['#now', '#how', '#more', '#skills', '#contact', '.footer']) expect(al[s], s).toBe('none');
+    for (const s of ['#intro', '#projects']) expect(al[s], s).toBe('start');
+    for (const s of ['#build', '#proof', '#now', '#how', '#more', '#skills', '#contact', '.footer']) expect(al[s], s).toBe('none');
   });
 
   test('snap switches off below #projects and back on at the top', async ({ page }) => {
@@ -78,7 +78,7 @@ test.describe('touch snap', () => {
     expect(await hasSnap(page)).toBe(true);
   });
 
-  for (const id of ['contact', 'now']) {
+  for (const id of ['contact', 'now', 'proof']) {
     test(`dot link to #${id} scrolls past #projects`, async ({ page }) => {
       const pt = await projTop(page);
       await page.evaluate((i) => document.querySelector(`.dots a[href="#${i}"]`).click(), id);
@@ -102,12 +102,10 @@ test.describe('touch snap', () => {
       .toBe(true);
   });
 
-  test('dot link to #proof lands and snap comes back', async ({ page }) => {
-    await page.evaluate(() => document.querySelector('.dots a[href="#proof"]').click());
+  test('dot link to #projects lands and snap comes back', async ({ page }) => {
+    await page.evaluate(() => document.querySelector('.dots a[href="#projects"]').click());
     await settle(page);
-    const nh = await navH(page);
-    const top = await page.evaluate(() => document.getElementById('proof').getBoundingClientRect().top);
-    expect(Math.abs(top - nh)).toBeLessThanOrEqual(TOL);
+    await expectAt(page, '#projects');
     await expect.poll(() => hasSnap(page), { timeout: 2000 }).toBe(true);
   });
 });
@@ -124,7 +122,7 @@ test.describe('mouse slider unchanged', () => {
 
   test('slider stops start at 0', async ({ page }) => {
     const stops = await page.evaluate(() => window.__introSnap.stops());
-    expect(stops.length).toBeGreaterThanOrEqual(4);
+    expect(stops.length).toBeGreaterThanOrEqual(2);
     expect(Math.abs(stops[0])).toBe(0);
   });
 });

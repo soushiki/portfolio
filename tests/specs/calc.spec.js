@@ -9,9 +9,10 @@ async function openTools(page, vp = DESK) {
   await load(page, URL, vp);
   await page.locator('#tab-tools').click();
   await expect(page.locator('#panel-tools')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready); // the card is 1px taller until the fonts load
 }
 const toES = async (page) => {
-  await page.locator('.lang-toggle').click();
+  await page.locator('.lang-toggle:visible').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 };
 
@@ -65,7 +66,7 @@ test.describe('hours saved calculator', () => {
         await toES(page);
         const es = (await card.boundingBox()).height;
         expect(Math.round(es), `state n=${n} m=${m}`).toBe(Math.round(en)); // sub-pixel rounding only
-        await page.locator('.lang-toggle').click();
+        await page.locator('.lang-toggle:visible').click();
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       }
     });

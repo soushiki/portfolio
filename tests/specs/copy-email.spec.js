@@ -11,7 +11,7 @@ const DESK = { w: 1280, h: 800 };
 const btnOf = (page) => page.locator('button.copy-email');
 const toES = async (page) => {
   await page.evaluate(() => { window.__t = 1; });
-  await page.locator('.lang-toggle').first().click();
+  await page.locator('.lang-toggle:visible').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 };
 const openEN = async (page, url, vp = DESK) => {

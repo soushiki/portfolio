@@ -3,6 +3,17 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+    (function () {
+      var q = new URLSearchParams(location.search).get('motion'), mode, source;
+      if (q === 'calm' || q === 'full') { mode = q; source = 'url'; }
+      else {
+        try { var v = localStorage.getItem('p2d-motion'); if (v === 'calm' || v === 'full') { mode = v; source = 'saved'; } } catch (e) {}
+        if (!mode) { source = 'OS'; mode = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full'; }
+      }
+      if (mode === 'calm') document.documentElement.classList.add('motion-calm');
+      window.__motion = { mode: mode, source: source };
+    })();</script>
     <title>Ingresos App: see it working · Sebastian Herrera</title>
     <meta name="description" content="A screenshot demo of Ingresos App on an invented restaurant: from the day&#39;s papers to a balanced ledger and an Excel workbook." />
     <link rel="canonical" href="https://sebherr.netlify.app/public/html/ingresos-demo.html" />
@@ -22,11 +33,11 @@
     <meta name="twitter:title" content="Ingresos App: see it working · Sebastian Herrera" />
     <meta name="twitter:description" content="A screenshot demo of Ingresos App on an invented restaurant: from the day&#39;s papers to a balanced ledger and an Excel workbook." />
     <meta name="twitter:image" content="https://sebherr.netlify.app/assets/images/og/ingresos-demo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Mozilla+Headline:wght@200..700&family=Outfit:wght@100..900&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/assets/fonts/tektur-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="../../public/css/page.css" />
     <link rel="stylesheet" href="../css/case-study.css" />
     <style>
 .demo-num { color: var(--accent); font-size: 0.8em; letter-spacing: 0.08em; margin-right: 0.35rem; }
@@ -35,11 +46,7 @@
 .demo-why { max-width: 70ch; color: var(--muted); margin-top: 1rem; }
 .demo-end { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
 @media (max-width: 600px) {
-    .cs-hero { padding: var(--s4) var(--s3) var(--s4); }
-    .cs-hero .back { margin-bottom: var(--s3); }
-    .cs-hero h1 { font-size: clamp(1.5rem, 7vw, 1.9rem); line-height: 1.1; margin: var(--s1) 0 var(--s2); }
-    .cs-hero .lead { font-size: 1rem; line-height: 1.5; }
-    .demo-step { display: flex; flex-direction: column; margin: 0 var(--s3) var(--s4); padding: var(--s3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-width: none; }
+    .demo-step { display: flex; flex-direction: column; margin: 0 var(--s3) var(--s4); padding: var(--s3); background: var(--surface-2); border: 1px solid var(--border); border-radius: 24px; max-width: none; }
     .demo-step h2 { order: 0; font-size: 1.15rem; margin: 0 0 var(--s2); }
     .demo-step .demo-shot { order: 1; margin: 0 0 var(--s2); }
     .demo-step .demo-shot img { border-radius: 10px; }
@@ -48,11 +55,17 @@
     .demo-step .demo-why + .more-btn { order: 5; }
     .demo-step .demo-why { order: 4; margin: var(--s1) 0 0; padding-top: var(--s2); border-top: 1px solid var(--border); font-size: 0.85rem; }
     .demo-why b { display: block; color: var(--accent); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
-    .cs-section:last-of-type { border-top: 0; padding: var(--s4) var(--s3) var(--s5); }
     .demo-end .btn { width: 100%; justify-content: center; min-height: 44px; }
 }
     </style>
     <script>window.I18N_ES = {
+      "url.wa": "https://wa.me/573188022279?text=Hola%2C%20Sebasti%C3%A1n.%20Me%20interesa%20conversar%20sobre%20un%20proyecto%20digital%20para%20mi%20negocio.",
+      "ft.email": "Correo",
+      "ft.contact": "Contacto",
+      "url3d": "https://sebherr-3d.netlify.app/?lang=es",
+      "nav.3dtitle": "Recorre mi portafolio en 3D",
+      "corner3d": "Versión 3D",
+      "nav.menu": "Menú",
       "meta.title": "Ingresos App: así funciona · Sebastian Herrera",
       "meta.description": "Una demo en capturas de Ingresos App con un restaurante inventado: de los papeles del día a un libro contable balanceado y un libro de Excel.",
       "nav.projects": "Proyectos",
@@ -109,22 +122,35 @@
     <script src="../js/i18n.js" defer></script>
     <script src="../js/more.js" defer></script>
 </head>
-<body>
+<body style="--glow:#35D0E0">
     <nav class="nav">
-        <a class="nav-brand" href="../../index.html">sebherr<span>.</span></a>
-        <ul class="nav-links">
+        <a class="nav-brand" href="../../index.html">Sebastian Herrera</a>
+        <div class="nav-lang" data-lang-toggle></div>
+        <a class="btn btn-primary nav-resume" href="./english.html" data-i18n="nav.resume" data-i18n-attr="href:url.resume">Resume</a>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+        <ul class="nav-links" id="nav-links">
+            <li class="hm"><a href="./english.html" data-i18n="nav.resume" data-i18n-attr="href:url.resume">Resume</a></li>
             <li><a href="../../index.html#projects" data-i18n="nav.projects">Projects</a></li>
-            <li><a href="./english.html" data-i18n="nav.resume" data-i18n-attr="href:url.resume">Resume</a></li>
+            <li class="menu3d"><a href="https://sebherr-3d.netlify.app" target="_blank" rel="noopener" title="Tour my portfolio in 3D" data-i18n-attr="href:url3d;title:nav.3dtitle"><i class="fa-solid fa-rocket" aria-hidden="true"></i><span data-i18n="corner3d">3D version</span></a></li>
         </ul>
     </nav>
 
-    <header class="cs-hero">
-        <a class="back" href="./ingresos.html"><i class="fa-solid fa-arrow-left"></i> <span data-i18n="back">Case study</span></a>
-        <p class="eyebrow" data-i18n="eyebrow">Demo  ·  Python  ·  Local AI</p>
-        <h1 data-i18n="h1">Ingresos App: see it working</h1>
-        <p class="lead" data-i18n="lead">Every document shown here is invented: a made-up restaurant with test data, not any client's books.</p>
+    <main id="main">
+    <header class="cs-hero pg-hero">
+        <div class="pg-wrap">
+            <div class="pg-top is-solo">
+                <div>
+                    <a class="pg-back" href="./ingresos.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-i18n="back">Case study</span></a>
+                    <p class="pg-eyebrow" data-i18n="eyebrow">Demo  ·  Python  ·  Local AI</p>
+                    <h1 data-i18n="h1">Ingresos App: see it working</h1>
+                    <p class="pg-lead" data-i18n="lead">Every document shown here is invented: a made-up restaurant with test data, not any client's books.</p>
+                </div>
+            </div>
+        </div>
     </header>
 
+    <div class="pg-panel">
+        <div class="pg-kit" aria-hidden="true"><svg viewBox="80 20 400 390" aria-hidden="true" style="display:block;overflow:visible;width:100%;height:auto"><defs><mask id="kitm72" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"></path></mask><radialGradient id="kitsh73" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm74" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm72)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#35D0E0" opacity="1" style="mix-blend-mode:color"></rect><image href="/assets/images/lanterns/kit-glitter.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-1s"></image><image href="/assets/images/lanterns/kit-glitter.webp" x="-122.80000000000001" y="-136.6" width="660.0" height="810.0" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-3.1s"></image></g></g><defs><mask id="kitm75" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"></path></mask><mask id="kitm76" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"></path></mask><linearGradient id="kitlg77" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="480" y2="560"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".55" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#8FC8FF"></stop></linearGradient></defs><g mask="url(#kitm75)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="9.520000000000001" stroke-linecap="round" transform="translate(-4.760000000000001,-4.760000000000001)"></path></g><rect x="40" y="20" width="440" height="540" fill="url(#kitlg77)" mask="url(#kitm76)"></rect><defs><mask id="kitm78" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="#fff"></path></mask><radialGradient id="kitsh79" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm80" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm78)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#35D0E0" opacity="1" style="mix-blend-mode:color"></rect><image href="/assets/images/lanterns/kit-glitter.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-1s"></image><image href="/assets/images/lanterns/kit-glitter.webp" x="-122.80000000000001" y="-136.6" width="660.0" height="810.0" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-3.1s"></image></g></g><defs><mask id="kitm81" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="#fff"></path></mask></defs><g mask="url(#kitm81)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="url(#kitsh79)"></path><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="none" stroke="url(#kitrm80)" stroke-width="48" stroke-opacity=".22"></path></g><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="none" stroke="url(#kitrm80)" stroke-width="8" stroke-linejoin="round"></path><g class="" transform="translate(228 396) scale(.88) translate(-260 -318)"><defs><mask id="kitm66" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="#fff"></path></mask><radialGradient id="kitsh67" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm68" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm66)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#35D0E0" opacity="1" style="mix-blend-mode:color"></rect><image href="/assets/images/lanterns/kit-glitter.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-1s"></image><image href="/assets/images/lanterns/kit-glitter.webp" x="-122.80000000000001" y="-136.6" width="660.0" height="810.0" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-3.1s"></image></g></g><defs><mask id="kitm69" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="#fff"></path></mask></defs><g mask="url(#kitm69)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="url(#kitsh67)"></path><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="none" stroke="url(#kitrm68)" stroke-width="48" stroke-opacity=".22"></path><path d="M138 170C142 128 178 110 232 108" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="13" stroke-linecap="round"></path><circle cx="138" cy="193" r="6" fill="#FFFFFF" fill-opacity=".6"></circle></g><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="none" stroke="url(#kitrm68)" stroke-width="8" stroke-linejoin="round"></path><defs><radialGradient id="kitir70" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#FFF3BE"></stop><stop offset=".6" stop-color="#FFD57E"></stop><stop offset="1" stop-color="#E9974F"></stop></radialGradient><radialGradient id="kitne71"><stop offset="0" stop-color="#FF9CCB" stop-opacity=".85"></stop><stop offset="1" stop-color="#FF9CCB" stop-opacity="0"></stop></radialGradient></defs><path class="twl" d="M129 138C126 108 129 82 138 69C153 80 171 94 186 106C165 111 146 123 129 138Z" fill="#FFAFD8" fill-opacity=".62" stroke="#FFE1F1" stroke-width="2"></path><path class="twr" d="M391 138C394 108 391 82 382 69C367 80 349 94 334 106C355 111 374 123 391 138Z" fill="#FFAFD8" fill-opacity=".62" stroke="#FFE1F1" stroke-width="2"></path><g class="blink"><ellipse cx="198" cy="208" rx="31" ry="33" fill="#170D42"></ellipse><ellipse cx="198" cy="208" rx="28" ry="30" fill="url(#kitir70)"></ellipse><g><ellipse cx="198" cy="209" rx="19" ry="23" fill="#160B3C"></ellipse><circle cx="190" cy="198" r="9" fill="#FFFFFF"></circle><circle cx="207" cy="220" r="4.5" fill="#FFFFFF"></circle></g></g><path d="M168 195Q198 165 228 195" fill="none" stroke="#170D42" stroke-width="5" stroke-linecap="round"></path><g class="blink"><ellipse cx="322" cy="208" rx="31" ry="33" fill="#170D42"></ellipse><ellipse cx="322" cy="208" rx="28" ry="30" fill="url(#kitir70)"></ellipse><g><ellipse cx="322" cy="209" rx="19" ry="23" fill="#160B3C"></ellipse><circle cx="314" cy="198" r="9" fill="#FFFFFF"></circle><circle cx="331" cy="220" r="4.5" fill="#FFFFFF"></circle></g></g><path d="M292 195Q322 165 352 195" fill="none" stroke="#170D42" stroke-width="5" stroke-linecap="round"></path><ellipse cx="156" cy="251" rx="31" ry="19" fill="url(#kitne71)"></ellipse><ellipse cx="364" cy="251" rx="31" ry="19" fill="url(#kitne71)"></ellipse><ellipse cx="260" cy="262" rx="35" ry="22" fill="#FFFFFF" fill-opacity=".16"></ellipse><path d="M250 241Q260 236 270 241Q268 250 260 253Q252 250 250 241Z" fill="#FF9CCB" stroke="#FFD0E8" stroke-width="2" stroke-linejoin="round"></path><path d="M260 253V259M260 259Q252 273 239 264M260 259Q268 273 281 264" fill="none" stroke="#FFF3FB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M165 236Q125 226 82 228M166 250Q128 250 88 262M355 236Q395 226 438 228M354 250Q392 250 432 262" fill="none" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"></path></g><defs><mask id="kitm82" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="#fff"></path></mask><radialGradient id="kitsh83" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm84" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm82)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#35D0E0" opacity="1" style="mix-blend-mode:color"></rect></g></g><defs><mask id="kitm85" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="#fff"></path></mask></defs><g mask="url(#kitm85)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="url(#kitsh83)"></path><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="none" stroke="url(#kitrm84)" stroke-width="36" stroke-opacity=".22"></path></g><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="none" stroke="url(#kitrm84)" stroke-width="6" stroke-linejoin="round"></path><path d="M173 406V392M195 406V392" stroke="#F3FDFF" stroke-width="6" stroke-linecap="round"></path><defs><mask id="kitm86" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="#fff"></path></mask><radialGradient id="kitsh87" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm88" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm86)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#35D0E0" opacity="1" style="mix-blend-mode:color"></rect></g></g><defs><mask id="kitm89" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="#fff"></path></mask></defs><g mask="url(#kitm89)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="url(#kitsh87)"></path><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="none" stroke="url(#kitrm88)" stroke-width="36" stroke-opacity=".22"></path></g><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="none" stroke="url(#kitrm88)" stroke-width="6" stroke-linejoin="round"></path><path d="M257 406V392M279 406V392" stroke="#F3FDFF" stroke-width="6" stroke-linecap="round"></path></svg></div>
     <section class="cs-section demo-step">
         <h2><span class="demo-num">01</span> <span data-i18n="01.t">Drop the day&#x27;s papers</span></h2>
         <p data-i18n="01.d">The day&#x27;s 12 files (a POS closing, 7 sales receipts, expense papers) go in as PDFs or photos. The app sorts them into closing, receipts and expenses on its own.</p>
@@ -188,7 +214,24 @@
             <a class="btn" href="https://www.linkedin.com/in/sebastian-herrera-claro-23a0af/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i> <span data-i18n="end.contact">Contact on LinkedIn</span></a>
         </div>
     </section>
+    </div>
+    </main>
 
-    <footer class="cs-footer">Sebastian Herrera Claro  ·  <a href="../../index.html" data-i18n="ft.portfolio">Portfolio</a>  ·  <a href="./english.html" data-i18n="nav.resume" data-i18n-attr="href:url.resume">Resume</a></footer>
+    <footer class="pg-foot">
+      <div class="pg-wrap">
+        <div class="pg-foot-row">
+          <span>Sebastian Herrera</span>
+          <nav aria-label="Contact" data-i18n-attr="aria-label:ft.contact">
+            <a href="mailto:sebastianherrerajr@gmail.com" data-i18n="ft.email">Email</a>
+            <a href="https://wa.me/573188022279?text=Hi%20Sebastian%21%20I%27m%20interested%20in%20discussing%20a%20digital%20project%20for%20my%20business." data-i18n-attr="href:url.wa" target="_blank" rel="noopener">WhatsApp</a>
+            <a href="https://www.linkedin.com/in/sebastian-herrera-claro-23a0af/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/soushiki" target="_blank" rel="noopener">GitHub</a>
+            <a href="./english.html" data-i18n="nav.resume" data-i18n-attr="href:url.resume">Resume</a>
+            <a href="https://sebherr-3d.netlify.app" target="_blank" rel="noopener" data-i18n="corner3d" data-i18n-attr="href:url3d">3D version</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+    <script src="../js/nav.js" defer></script>
 </body>
 </html>

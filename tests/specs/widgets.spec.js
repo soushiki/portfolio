@@ -74,7 +74,7 @@ test.describe('Right now widgets', () => {
 
   test('spanish switch re-renders without new requests', async ({ page, ghCalls }) => {
     await openWithData(page);
-    await page.locator('.lang-toggle').first().click();
+    await page.locator('.lang-toggle:visible').click();
     const st = page.locator('.checks li .ck-status');
     await expect(st.nth(0)).toContainText('Correcto');
     await expect(st.nth(1)).toContainText('Falló');
@@ -135,7 +135,7 @@ test.describe('Right now: no layout shift', () => {
       const waiting = await h();
       await expect(status).toContainText('Passed', { timeout: 10000 });
       expect(await h()).toBe(waiting);
-      await page.locator('.lang-toggle').first().click();
+      await page.locator('.lang-toggle:visible').click();
       await page.waitForTimeout(300);
       expect(await h()).toBe(waiting);
     });
@@ -228,7 +228,7 @@ test.describe('Panda pet', () => {
   test('Spanish texts', async ({ page }) => {
     await seedPanda(page, { food: 5 * H, fun: 1 * H, brush: 1 * H });
     await openPanda(page);
-    await page.locator('.lang-toggle').first().click();
+    await page.locator('.lang-toggle:visible').click();
     await expect(page.locator('label[for="pm-food"]')).toHaveText('Comida');
     await page.locator('.pet-btn[data-act="food"]').click();
     await expect(page.locator('.pet-msg')).toHaveText('Panda se lo comió todo. Comida 100 %.');
@@ -249,7 +249,7 @@ test.describe('Panda pet', () => {
       await page.locator('.pet-btn[data-act="fun"]').click();
       await page.waitForTimeout(250);
       expect(await tileH()).toBe(h0);
-      await page.locator('.lang-toggle').first().click();
+      await page.locator('.lang-toggle:visible').click();
       await page.waitForTimeout(400);
       expect(await tileH()).toBe(h0);
       expect(await btnH()).toBe(b0);

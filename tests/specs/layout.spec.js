@@ -63,7 +63,7 @@ for (const url of PAGES) {
       test('3 text centred in controls', async ({ page }) => {
         if (vp.w <= 600) await openMenu(page);
         const bad = await page.evaluate(() => {
-          const sels = ['.lang-toggle span', '.motion-toggle', '.nav-toggle', '.btn', '.corner-3d', '#nav-links a'];
+          const sels = ['.lang-toggle span', '.motion-toggle', '.nav-toggle', '.btn', '.footer-3d', '#nav-links a'];
           const out = [];
           for (const s of sels) {
             for (const el of document.querySelectorAll(s)) {
@@ -131,6 +131,7 @@ for (const url of PAGES) {
             for (const el of document.querySelectorAll('a, button, input, select, summary, [role=button]')) {
               const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
               if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none') continue;
+              if (!el.checkVisibility()) continue; // inside a closed <details>: it has a box but is not on screen
               if (!(r.right > x0 && r.left < innerWidth && r.bottom > y0 && r.top < innerHeight)) continue;
               const pin = pinned(el);
               if (pin || p === 'bottom') out.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${el.textContent.trim().slice(0, 20)}" ${pin ? 'pinned=' + pin : 'in-flow'} rect=${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}`);
@@ -142,33 +143,39 @@ for (const url of PAGES) {
         expect(bad, `interactive elements in bottom-right 240x72 (fixed/sticky at any scroll, any element at page bottom):${fmt(bad)}`).toEqual([]);
       });
 
-      test('10 lang and 3D always visible', async ({ page }) => {
-        const r = await page.evaluate(() => {
-          const rc = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
-          const q = (s) => rc(document.querySelector(s));
-          return { iw: innerWidth, ih: innerHeight, lang: q('.corner-stack > .lang-toggle'), pill: q('.corner-3d'), nav: q('.nav'), brand: q('.nav-brand'), resume: q('.nav-resume'), burger: q('.nav-toggle'), langInNav: !!document.querySelector('.nav .lang-toggle') };
-        });
-        const inter = (a, b) => a && b && a.w > 0 && b.w > 0 && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-        // services.html has no 3D button (no 3D version of that page); the lang toggle still sits in the corner stack.
-        const parts = r.pill ? [['lang', r.lang], ['pill', r.pill]] : [['lang', r.lang]];
-        if (!url.includes('services')) expect(r.pill, 'pill missing').not.toBeNull();
-        for (const [name, el] of parts) {
-          expect(el, `${name} missing`).not.toBeNull();
-          expect(el.w > 0 && el.h > 0, `${name} has no size`).toBe(true);
-          expect(el.l >= 0 && el.t >= 0 && el.r <= r.iw + 0.5 && el.b <= r.ih + 0.5, `${name} outside viewport ${fmt(el)}`).toBe(true);
-          expect(el.h, `${name} height`).toBeGreaterThanOrEqual(43.5);
-        }
-        const zone = { l: r.iw - 240, t: r.ih - 72, r: r.iw, b: r.ih, w: 240, h: 72 };
-        for (const [name, el] of parts) {
-          expect(inter(el, zone), `${name} in netlify corner`).toBeFalsy();
-          expect(inter(el, r.nav), `${name} overlaps nav`).toBeFalsy();
-        }
-        if (r.pill) {
-          expect(inter(r.lang, r.pill), 'lang intersects pill').toBeFalsy();
-          expect(r.lang.b, 'lang above pill').toBeLessThanOrEqual(r.pill.t + 0.5);
-        }
-        expect(r.langInNav, 'lang toggle still in nav').toBe(false);
+      test('10 one language switch in the header, 3D always reachable', async ({ page }) => {
+        const sw = page.locator('.lang-toggle:visible');
+        await expect(sw).toHaveCount(1);
+        const box = await sw.boundingBox();
+        expect(box.height, 'switch height').toBeGreaterThanOrEqual(43.5);
+        expect(await sw.evaluate((e) => !!e.closest('.nav')), 'switch in the header').toBe(true);
+        // 3D: the side bar on home at 1200px+ (561px high or more), a footer link on every page, and the menu where there is one.
+        const side = url.includes('index') && vp.w >= 1200 && vp.h >= 561;
+        await expect(page.locator('.rail-3d a:visible')).toHaveCount(side ? 1 : 0);
+        await expect(page.locator('footer a[data-i18n="corner3d"]')).toBeVisible();
+        if (await openMenu(page)) await expect(page.locator('#nav-links .menu3d a')).toBeVisible();
       });
     });
   }
 }
+
+// One left edge on the home page (2026-12-22).
+test('home: header and every section share one left edge, and the rail covers nothing', async ({ page }) => {
+  const heads = ['.nav-brand', '#intro h1', '#proj-h', '#build-h', '#proof-h', '#now-h', '#how-h-home', '#skills h2', '#contact h2'];
+  for (const lang of ['en', 'es']) {
+    for (const w of [601, 768, 900, 1200, 1280, 1440, 1920, 2560]) {
+      await load(page, `/index.html?lang=${lang}`, { w, h: 900 });
+      const r = await page.evaluate((heads) => {
+        const x = heads.map((s) => document.querySelector(s).getBoundingClientRect().left);
+        const rail = document.querySelector('.rail').getBoundingClientRect();
+        const covered = [...document.querySelectorAll('main > section, .footer')]
+          // the footer's and the shelf's boxes can run under the rail; their padding keeps the content clear
+          .filter((s) => rail.width && s.getBoundingClientRect().right - (s.matches('.footer, .shelf-section') ? parseFloat(getComputedStyle(s).paddingRight) : 0) > rail.left + 1).map((s) => s.id || s.className);
+        return { spread: Math.max(...x) - Math.min(...x), x: x.map(Math.round), covered, sw: document.documentElement.scrollWidth - innerWidth };
+      }, heads);
+      expect(r.spread, `${lang} @ ${w}: ${r.x}`).toBeLessThanOrEqual(1);
+      expect(r.covered, `${lang} @ ${w}`).toEqual([]);
+      expect(r.sw, `${lang} @ ${w}`).toBeLessThanOrEqual(0);
+    }
+  }
+});

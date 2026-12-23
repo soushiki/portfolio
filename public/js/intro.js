@@ -1,6 +1,7 @@
 /* Intro panels: reveal (IntersectionObserver), count-up on the Proof panel, progress dots, and a
    full-page-slider snap: wheel, swipe and keys switch section at once (450 ms glide, one flick = one section)
-   from the top of #intro to the top of #projects. A panel taller than the screen scrolls freely inside itself.
+   from the top of #intro to the top of #projects.
+   #build and #proof come after #projects and scroll like any section. A panel taller than the screen scrolls freely inside itself.
    Off for short landscape (height <= 500); hash links and focus scrolling stay native.
    On touch screens (pointer: coarse) the touch handlers do nothing: CSS native mandatory snapping does the swipe,
    switched on (html.snap-intro) only while the page is above the top of #projects. */
@@ -63,8 +64,8 @@
   }, { rootMargin: '-45% 0px -45% 0px' });
   secs.forEach(function (s) { if (s) dio.observe(s); });
 
-  // ---- Snap between #intro, #build, #proof and #projects ----
-  var els = ['intro', 'build', 'proof', 'projects'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  // ---- Snap between #intro and #projects ----
+  var els = ['intro', 'projects'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
   if (els.length < 2) return;
   var lastI = els.length - 1;
   var gliding = false, raf = 0, lockUntil = 0, lastWheel = 0, acc = 0;
@@ -108,9 +109,31 @@
     hold = true; root.classList.remove('snap-intro');
     clearTimeout(holdTimer); holdTimer = setTimeout(release, 1500);
   }
+  // A smooth scroll to an in-page link or a hash can stop short: layout above the target (fonts, the info line)
+  // still changes, or WebKit just ends early. Each time it comes to rest in the next 4 s, check the target and
+  // jump to it again, unless the visitor has scrolled on their own.
+  var moved = false, until = 0;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, { capture: true, passive: true });
+  });
+  function watchTarget(hash) {
+    until = performance.now() + 4000;
+    moved = false;
+    hashFix = function () {
+      if (moved || performance.now() > until) { hashFix = null; return; }
+      var t = null;
+      try { t = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (err) { t = null; }
+      if (!t) { hashFix = null; return; }
+      var want = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+      var max = root.scrollHeight - innerHeight;
+      if (Math.abs(t.getBoundingClientRect().top - want) <= 1 || (t.getBoundingClientRect().top > want && scrollY >= max - 1)) return;
+      holdSnap();
+      t.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+  }
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
-    if (a && a.getAttribute('href').length > 1) holdSnap();
+    if (a && a.getAttribute('href').length > 1) { holdSnap(); watchTarget(a.getAttribute('href')); }
   }, true);
   window.addEventListener('hashchange', holdSnap);
   if (location.hash.length > 1) {
@@ -118,24 +141,11 @@
     if (document.readyState !== 'complete') window.addEventListener('load', function () {
       if (hold) { clearTimeout(holdTimer); holdTimer = setTimeout(release, 1500); }
     }, { once: true });
-    // The browser's own smooth scroll to the hash starts before load; layout above the target (fonts, the info
-    // line) can still change while it runs, so it may stop a few px off. Each time the hash scroll comes to rest
-    // in the first 4 s, check the target and jump to it again, unless the visitor has scrolled on their own.
-    var moved = false, hashUntil = performance.now() + 4000, markMoved = function () { moved = true; };
-    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { window.addEventListener(t, markMoved, { once: true, passive: true }); });
-    hashFix = function () {
-      if (moved || performance.now() > hashUntil) { hashFix = null; return; }
-      var t = null;
-      try { t = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (err) { t = null; }
-      if (!t) { hashFix = null; return; }
-      var want = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
-      var max = root.scrollHeight - innerHeight;
-      if (Math.abs(t.getBoundingClientRect().top - want) <= 1 || scrollY >= max - 1) return;
-      holdSnap();
-      t.scrollIntoView({ block: 'start', behavior: 'instant' });
-    };
+    watchTarget(location.hash);
   }
   window.addEventListener('scroll', function () {
+    // A scroll that goes on after it looked at rest (WebKit drifts) must be checked again when it stops.
+    if (!hold && hashFix && !moved && performance.now() < until) holdSnap();
     if (hold) { clearTimeout(holdTimer); holdTimer = setTimeout(release, 250); return; }
     if (snapRaf) return;
     snapRaf = requestAnimationFrame(function () { snapRaf = 0; if (!hold) syncSnap(); });

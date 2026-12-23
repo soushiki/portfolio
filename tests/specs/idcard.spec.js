@@ -110,18 +110,17 @@ for (const [lang, run, res] of [['en', 'Pause to read', 'Resume'], ['es', 'Pausa
 }
 
 for (const [w, h] of [[320, 568], [360, 640], [390, 844], [1280, 800]]) {
-  test(`M hint does not overlap the first hero button @ ${w}x${h}`, async ({ page }) => {
+  test(`M hint does not overlap the tile footer @ ${w}x${h}`, async ({ page }) => {
     await open(page, w, h);
     await page.evaluate(() => document.querySelector('.id-toggle').focus({ focusVisible: true }));
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
       const hint = document.querySelector('.id-hint').getBoundingClientRect();
-      const btn = document.querySelector('#intro .hero-actions .btn').getBoundingClientRect();
-      return { hintBottom: hint.bottom, btnTop: btn.top, op: getComputedStyle(document.querySelector('.id-hint')).opacity };
+      const foot = document.querySelector('.tile-now .tile-foot').getBoundingClientRect();
+      return { hintBottom: hint.bottom, footTop: foot.top, op: getComputedStyle(document.querySelector('.id-hint')).opacity };
     });
-    console.log(`HINT ${w}x${h}: gap ${(r.btnTop - r.hintBottom).toFixed(1)}px`);
     expect(r.op).toBe('1');
-    expect(r.hintBottom).toBeLessThanOrEqual(r.btnTop);
+    expect(r.hintBottom).toBeLessThanOrEqual(r.footTop);
   });
 }
 
@@ -139,6 +138,7 @@ test('D reduced motion starts paused', async ({ page }) => {
 for (const [w, h] of [[320, 568], [360, 640], [1280, 800]]) {
   test(`J whole line is the hit area @ ${w}x${h}`, async ({ page }) => {
     await open(page, w, h);
+    await page.locator('.id-line').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const r = await page.evaluate(() => {
       const l = document.querySelector('.id-line').getBoundingClientRect();
       const el = document.elementFromPoint(l.left + l.width / 2, l.top + l.height / 2);
@@ -152,6 +152,7 @@ for (const [w, h] of [[320, 568], [360, 640], [1280, 800]]) {
 for (const [w, h] of [[360, 640], [1280, 800]]) {
   test(`K no layout shift when pausing @ ${w}x${h}`, async ({ page }) => {
     await openClock(page, w, h);
+    await page.locator('.id-line').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const rect = () => page.locator('.id-card').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
     const a = await rect();
     await page.locator('.id-line').click();
@@ -195,13 +196,13 @@ test('F no sideways scroll at 320x568', async ({ page }) => {
 });
 
 for (const lang of ['en', 'es']) {
-  test(`G hero has 3 buttons ${lang}`, async ({ page }) => {
+  test(`G hero has 2 buttons ${lang}`, async ({ page }) => {
     await open(page, 1280, 800, lang);
-    await expect(page.locator('#intro .hero-actions .btn')).toHaveCount(3);
-    await expect(page.locator('#intro .hero-actions .btn').first()).toHaveClass(/btn-discuss/);
+    await expect(page.locator('#intro .hero-actions .btn')).toHaveCount(2);
     await expect(page.locator('#intro .hero-actions .btn').first()).toHaveClass(/btn-primary/);
-    await expect(page.locator('#intro .btn-try')).toHaveCount(0);
-    await expect(page.locator('#intro a[href*="resume"]')).toHaveCount(0);
+    await expect(page.locator('#intro .hero-actions .btn').first()).toHaveAttribute('href', /#projects$/);
+    await expect(page.locator('#intro .hero-actions .btn').nth(1)).toHaveAttribute('href', new RegExp((lang === 'en' ? 'english' : 'spanish') + '[.]html'));
+    await expect(page.locator('#intro .btn-discuss')).toHaveCount(0);
   });
 
   test(`H hero buttons on one row ${lang}`, async ({ page }) => {
@@ -217,29 +218,24 @@ test('I axe on #intro', async ({ page }) => {
   expect(res.violations.map((v) => v.id)).toEqual([]);
 });
 
-for (const [w, h] of [[360, 640], [390, 844]]) {
-  for (const lang of ['en', 'es']) {
-    test(`4 next-link inside #intro @ ${w}x${h} ${lang}`, async ({ page }) => {
-      await open(page, w, h, lang);
-      const r = await page.evaluate(() => {
-        const l = document.querySelector('#intro .next-link').getBoundingClientRect();
-        const p = document.querySelector('#intro').getBoundingClientRect();
-        return { link: l.bottom, panel: p.bottom };
-      });
-      console.log(`FREE ${w}x${h} ${lang}: ${(r.panel - r.link).toFixed(1)}px`);
-      expect(r.link).toBeLessThanOrEqual(r.panel);
-    });
-  }
-}
+test('4 next links name the section that follows', async ({ page }) => {
+  await open(page, 1280, 800);
+  await expect(page.locator('#intro .next-link')).toHaveCount(0);
+  await expect(page.locator('#build .next-link')).toHaveAttribute('href', '#proof');
+  await expect(page.locator('#proof .next-link')).toHaveAttribute('href', '#now');
+  const order = await page.evaluate(() => [...document.querySelectorAll('main section[id]')].map((s) => s.id));
+  expect(order).toEqual(['intro', 'projects', 'build', 'proof', 'now', 'how', 'more', 'skills', 'contact']);
+});
 
 for (const lang of ['en', 'es']) {
   test(`5 built-for strip ${lang}`, async ({ page }) => {
     await open(page, 1280, 800, lang);
+    await page.locator('.project-notes summary').click();
     const s = page.locator('.built-for');
     await expect(s).toBeVisible();
     await expect(s).toContainText('Ingresos App');
     await expect(s).toContainText('Formato Médico');
-    const txt = await page.locator('#projects .section-head').innerText();
+    const txt = await page.locator('.project-notes').innerText();
     expect(txt).not.toMatch(/client|cliente/i);
   });
 }
@@ -249,16 +245,16 @@ for (const [w, h] of [[360, 640], [900, 700], [1280, 800]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/index.html?lang=en&motion=calm', { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    const read = () => page.evaluate(() => ['#intro .who-head', '#intro .who-role', '#intro .lead', '#intro .hero-actions']
+    const read = () => page.evaluate(() => ['#intro h1', '#intro .who-role', '#intro .who-fact', '#intro .hero-actions']
       .flatMap((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.height]; }));
     const en = await read();
     await page.evaluate(() => window.I18N.set('es'));
     await page.waitForTimeout(100);
     const es = await read();
     en.forEach((v, i) => expect(Math.abs(v - es[i])).toBeLessThanOrEqual(0.5));
-    expect(await page.locator('#intro h1').innerText()).toBe('Hola, soy Sebastian Herrera');
+    await expect(page.locator('#intro h1')).toHaveAccessibleName('Sebastian Herrera');
     const ghosts = page.locator('#intro .size-ghost');
-    expect(await ghosts.count()).toBe(6);
+    expect(await ghosts.count()).toBe(8);
     expect(await ghosts.evaluateAll((a) => a.every((e) => e.getAttribute('aria-hidden') === 'true'))).toBe(true);
   });
 }

@@ -1,0 +1,87 @@
+/* Shared format of the 8 project pages (board F). Loaded after styles.css and before the page's own CSS.
+   The page sets the kitty colour as --glow on <body>. */
+
+/* Same width and edges as the header */
+.wrap, .pg-wrap { max-width: calc(var(--max) + 2rem); margin: 0 auto; padding: 0 1rem; }
+
+/* ---------- Hero: back link, title block, picture, facts ---------- */
+.pg-hero { padding: 8px 0 56px; }
+.pg-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; color: var(--text); }
+.pg-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; }
+.pg-top.is-solo { grid-template-columns: minmax(0, 1fr); }
+.pg-eyebrow { margin: 0 0 8px; color: var(--muted); font-size: .95rem; }
+.pg-hero h1 { max-width: 20ch; margin: 0 0 20px; font-size: clamp(34px, 4.3vw, 56px); line-height: 1.1; text-wrap: balance; }
+.pg-lead { max-width: 58ch; margin: 0 0 12px; color: var(--muted); font-size: 19px; }
+.pg-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.pg-actions .btn { justify-content: center; min-height: 48px; padding: 8px 24px; font-weight: 700; overflow-wrap: normal; }
+
+/* ---------- Picture and kitty ---------- */
+.pg-pic { position: relative; margin: 84px 0 0; }
+.pg-frame { position: relative; }
+.pg-frame::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -18px; height: 36px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); opacity: .75; pointer-events: none; }
+.pg-frame img { position: relative; z-index: 1; display: block; width: 100%; height: auto; border: 2px solid var(--cyan); border-radius: 24px; }
+.pg-pic figcaption { margin-top: 24px; color: var(--muted); font-size: .9rem; }
+.pg-kit { position: absolute; z-index: 3; bottom: calc(100% - 4px); width: 104px; pointer-events: none; }
+.pg-kit svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pg-pic .pg-kit { left: 22px; }
+.pg-panel > .pg-kit { right: max(24px, calc((100% - var(--max)) / 2)); }
+.pg-hero:has(+ .pg-panel > .pg-kit) { padding-bottom: 96px; } /* room for the kitty above the panel */
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-calm) .pg-kit .tw { animation: pg-tw 4.2s ease-in-out infinite; }
+    html:not(.motion-calm) .pg-kit .blink { transform-box: fill-box; transform-origin: center; animation: pg-blink 5s infinite; }
+    html:not(.motion-calm) .pg-kit .twl { transform-origin: 150px 115px; animation: pg-ear 2.4s .5s infinite; }
+    html:not(.motion-calm) .pg-kit .twr { transform-origin: 370px 115px; animation: pg-ear 3.1s 1.2s infinite; }
+}
+@keyframes pg-tw { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+@keyframes pg-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes pg-ear { 0%, 86%, 94%, 100% { transform: rotate(0); } 90% { transform: rotate(-9deg); } }
+
+/* ---------- Facts strip ---------- */
+.pg-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 56px 0 0; padding: 0; list-style: none; }
+.pg-facts:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pg-facts b { display: block; font-family: 'Tektur', sans-serif; font-size: 26px; line-height: 1.2; color: var(--cyan); }
+.pg-facts span { color: var(--muted); }
+@media (prefers-color-scheme: light) { .pg-facts b { color: var(--accent); } }
+
+/* ---------- Panel: everything between the hero and the footer ---------- */
+.pg-panel { position: relative; display: block; padding: 56px 0 64px; background: var(--surface); border-radius: 36px 36px 0 0; }
+/* the home page's phone bands would cut the panel in pieces */
+.pg-panel :is(#how, #skills, #contact) { background: transparent; }
+
+/* ---------- Step lists: stars joined by a dashed line ---------- */
+.pg-steps { display: grid; grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr)); gap: 32px; margin: 24px 0 0; padding: 0; list-style: none; }
+.pg-steps li { position: relative; padding-top: 44px; }
+.pg-steps li::before { content: ""; position: absolute; left: 34px; right: -26px; top: 13px; border-top: 1.5px dashed var(--cyan); opacity: .6; }
+.pg-steps li:last-child::before { display: none; }
+.pg-steps svg { position: absolute; left: 0; top: 0; width: 28px; height: 28px; fill: var(--glow); stroke: var(--text); stroke-width: 1.5; }
+.pg-steps :is(b, strong) { display: block; margin-bottom: 4px; font-family: 'Tektur', sans-serif; font-size: 1.15rem; line-height: 1.3; }
+.pg-steps :is(p, span) { margin: 0; color: var(--muted); }
+@media (prefers-color-scheme: light) { .pg-steps svg { stroke: var(--accent); stroke-width: 2; } }
+
+/* ---------- Footer ---------- */
+/* 72px (plus 1 for rounding) under the links: the Netlify badge sits in the bottom right corner */
+.pg-foot { padding: 16px 0 calc(73px + env(safe-area-inset-bottom)); }
+.pg-hire { margin: 0 0 8px; color: var(--muted); }
+.pg-foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.pg-foot nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.pg-foot a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.pg-hire a { justify-content: flex-start; }
+/* from here the page margin alone is wider than the badge */
+@media (min-width: 1600px) { .pg-foot { padding-bottom: 24px; } }
+
+@media (max-width: 899px) {
+    .pg-top { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .pg-pic { margin-top: 116px; }
+    .pg-kit { width: 88px; }
+    .pg-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pg-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .pg-steps li { padding: 0 0 24px 44px; }
+    .pg-steps li::before { left: 13px; right: auto; top: 32px; bottom: 4px; border-top: 0; border-left: 1.5px dashed var(--cyan); }
+}
+@media (max-width: 600px) {
+    .pg-hero { padding-bottom: 40px; }
+    .pg-lead { font-size: 1rem; }
+    .pg-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .pg-actions .btn { width: 100%; }
+    .pg-panel { padding: 40px 0 48px; border-radius: 28px 28px 0 0; }
+}

@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+    (function () {
+      var q = new URLSearchParams(location.search).get('motion'), mode, source;
+      if (q === 'calm' || q === 'full') { mode = q; source = 'url'; }
+      else {
+        try { var v = localStorage.getItem('p2d-motion'); if (v === 'calm' || v === 'full') { mode = v; source = 'saved'; } } catch (e) {}
+        if (!mode) { source = 'OS'; mode = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full'; }
+      }
+      if (mode === 'calm') document.documentElement.classList.add('motion-calm');
+      window.__motion = { mode: mode, source: source };
+    })();</script>
     <meta name="description" content="Websites and English-Spanish translation for small businesses. Fixed prices and written updates." />
     <link rel="canonical" href="https://sebherr.netlify.app/services.html" />
     <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
@@ -23,13 +34,22 @@
     <meta name="twitter:image" content="https://sebherr.netlify.app/assets/images/og/services.png" />
     <title>Services · Sebastian Herrera</title>
     <script>document.documentElement.className += ' js';</script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Mozilla+Headline:wght@200..700&family=Outfit:wght@100..900&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/assets/fonts/tektur-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./public/css/page.css" />
     <link rel="stylesheet" href="./public/css/services.css" />
     <script>window.I18N_ES = {
+      "url.wa": "https://wa.me/573188022279?text=Hola%2C%20Sebasti%C3%A1n.%20Me%20interesa%20conversar%20sobre%20un%20proyecto%20digital%20para%20mi%20negocio.",
+      "ft.email": "Correo",
+      "ft.contact": "Contacto",
+      "back": "Volver a los proyectos",
+      "url3d": "https://sebherr-3d.netlify.app/?lang=es",
+      "nav.3dtitle": "Recorre mi portafolio en 3D",
+      "corner3d": "Versión 3D",
+      "nav.resume": "Hoja de vida",
+      "url.resume": "./public/html/spanish.html",
       "meta.title": "Servicios · Sebastian Herrera",
       "meta.description": "Sitios web y traducción inglés-español para pequeños negocios. Precios fijos y avances por escrito.",
       "skip": "Saltar al contenido",
@@ -121,41 +141,47 @@
     <script src="./public/js/copy-email.js" defer></script>
     <script src="./public/js/more.js" defer></script>
   </head>
-  <body>
+  <body style="--glow:#9EC5FF">
     <a class="svc-skip" href="#main" data-i18n="skip">Skip to content</a>
     <nav class="nav">
-      <a class="nav-brand" href="./index.html">sebherr<span>.</span></a>
+      <a class="nav-brand" href="./index.html">Sebastian Herrera</a>
+      <div class="nav-lang" data-lang-toggle></div>
+      <a class="btn btn-primary nav-resume" href="./public/html/english.html" data-i18n="nav.resume" data-i18n-attr="href:url.resume">Resume</a>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" data-i18n-attr="aria-label:nav.menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
       <ul class="nav-links" id="nav-links">
+        <li class="hm"><a href="./public/html/english.html" data-i18n="nav.resume" data-i18n-attr="href:url.resume">Resume</a></li>
         <li><a href="./index.html#projects" data-i18n="nav.work">Work</a></li>
         <li><a href="#top" aria-current="page" data-i18n="nav.services">Services</a></li>
         <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
+        <li class="menu3d"><a href="https://sebherr-3d.netlify.app" target="_blank" rel="noopener" title="Tour my portfolio in 3D" data-i18n-attr="href:url3d;title:nav.3dtitle"><i class="fa-solid fa-rocket" aria-hidden="true"></i><span data-i18n="corner3d">3D version</span></a></li>
       </ul>
     </nav>
-    <div class="corner-stack" data-lang-toggle>
-    </div>
 
-    <header class="svc-hero" id="top">
+    <header class="svc-hero pg-hero" id="top">
       <div class="wrap">
+        <div class="pg-top">
         <div>
+          <a class="pg-back" href="./index.html#projects"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-i18n="back">Back to projects</span></a>
           <p class="pill" data-i18n="hero.pill">Available for freelance projects</p>
           <h1 data-i18n="hero.h1">Websites and English ↔ Spanish translation for small businesses</h1>
-          <p class="promise" data-i18n="hero.promise">Fixed prices and written updates. No calls needed.</p>
-          <div class="btn-row">
+          <p class="promise pg-lead" data-i18n="hero.promise">Fixed prices and written updates. No calls needed.</p>
+          <div class="pg-actions">
             <a class="btn btn-primary" id="hero-quote" href="#contact" data-i18n="hero.quote">Get a quote</a>
             <a class="btn" href="#examples" data-i18n="hero.examples">See examples</a>
           </div>
         </div>
-        <figure class="hero-shot">
-          <a href="https://protorest.netlify.app/" target="_blank" rel="noopener">
+        <figure class="hero-shot pg-pic">
+          <div class="pg-kit" aria-hidden="true"><svg viewBox="80 20 400 390" aria-hidden="true" style="display:block;overflow:visible;width:100%;height:auto"><defs><mask id="kitm208" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"></path></mask><radialGradient id="kitsh209" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm210" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm208)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#9EC5FF" opacity="1" style="mix-blend-mode:color"></rect><image href="/assets/images/lanterns/kit-glitter.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-6s"></image><image href="/assets/images/lanterns/kit-glitter.webp" x="-122.80000000000001" y="-136.6" width="660.0" height="810.0" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-8.1s"></image></g></g><defs><mask id="kitm211" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"></path></mask><mask id="kitm212" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"></path></mask><linearGradient id="kitlg213" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="480" y2="560"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".55" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#8FC8FF"></stop></linearGradient></defs><g mask="url(#kitm211)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M132 380C90 374 88 420 100 452C108 478 94 494 72 486" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="9.520000000000001" stroke-linecap="round" transform="translate(-4.760000000000001,-4.760000000000001)"></path></g><rect x="40" y="20" width="440" height="540" fill="url(#kitlg213)" mask="url(#kitm212)"></rect><defs><mask id="kitm214" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="#fff"></path></mask><radialGradient id="kitsh215" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm216" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm214)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#9EC5FF" opacity="1" style="mix-blend-mode:color"></rect><image href="/assets/images/lanterns/kit-glitter.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-6s"></image><image href="/assets/images/lanterns/kit-glitter.webp" x="-122.80000000000001" y="-136.6" width="660.0" height="810.0" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-8.1s"></image></g></g><defs><mask id="kitm217" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="#fff"></path></mask></defs><g mask="url(#kitm217)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="url(#kitsh215)"></path><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="none" stroke="url(#kitrm216)" stroke-width="48" stroke-opacity=".22"></path></g><path d="M106 390C80 320 130 236 250 230C370 222 468 290 446 374C438 400 400 402 280 402C180 402 116 406 106 390Z" fill="none" stroke="url(#kitrm216)" stroke-width="8" stroke-linejoin="round"></path><g class="" transform="translate(228 396) scale(.88) translate(-260 -318)"><defs><mask id="kitm202" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="#fff"></path></mask><radialGradient id="kitsh203" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm204" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm202)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#9EC5FF" opacity="1" style="mix-blend-mode:color"></rect><image href="/assets/images/lanterns/kit-glitter.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-6s"></image><image href="/assets/images/lanterns/kit-glitter.webp" x="-122.80000000000001" y="-136.6" width="660.0" height="810.0" preserveAspectRatio="xMidYMid slice" class="tw" style="animation-delay:-8.1s"></image></g></g><defs><mask id="kitm205" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="#fff"></path></mask></defs><g mask="url(#kitm205)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="url(#kitsh203)"></path><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="none" stroke="url(#kitrm204)" stroke-width="48" stroke-opacity=".22"></path><path d="M138 170C142 128 178 110 232 108" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="13" stroke-linecap="round"></path><circle cx="138" cy="193" r="6" fill="#FFFFFF" fill-opacity=".6"></circle></g><path d="M112 190C108 140 112 85 126 56C130 47 140 46 147 53C168 72 190 90 206 100C240 90 280 90 314 100C330 90 352 72 373 53C380 46 390 47 394 56C408 85 412 140 408 190C416 265 350 318 260 318C170 318 104 265 112 190Z" fill="none" stroke="url(#kitrm204)" stroke-width="8" stroke-linejoin="round"></path><defs><radialGradient id="kitir206" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#FFF3BE"></stop><stop offset=".6" stop-color="#FFD57E"></stop><stop offset="1" stop-color="#E9974F"></stop></radialGradient><radialGradient id="kitne207"><stop offset="0" stop-color="#FF9CCB" stop-opacity=".85"></stop><stop offset="1" stop-color="#FF9CCB" stop-opacity="0"></stop></radialGradient></defs><path class="twl" d="M129 138C126 108 129 82 138 69C153 80 171 94 186 106C165 111 146 123 129 138Z" fill="#FFAFD8" fill-opacity=".62" stroke="#FFE1F1" stroke-width="2"></path><path class="twr" d="M391 138C394 108 391 82 382 69C367 80 349 94 334 106C355 111 374 123 391 138Z" fill="#FFAFD8" fill-opacity=".62" stroke="#FFE1F1" stroke-width="2"></path><g class="blink"><ellipse cx="198" cy="208" rx="31" ry="33" fill="#170D42"></ellipse><ellipse cx="198" cy="208" rx="28" ry="30" fill="url(#kitir206)"></ellipse><g><ellipse cx="198" cy="209" rx="19" ry="23" fill="#160B3C"></ellipse><circle cx="190" cy="198" r="9" fill="#FFFFFF"></circle><circle cx="207" cy="220" r="4.5" fill="#FFFFFF"></circle></g></g><path d="M168 195Q198 165 228 195" fill="none" stroke="#170D42" stroke-width="5" stroke-linecap="round"></path><g class="blink"><ellipse cx="322" cy="208" rx="31" ry="33" fill="#170D42"></ellipse><ellipse cx="322" cy="208" rx="28" ry="30" fill="url(#kitir206)"></ellipse><g><ellipse cx="322" cy="209" rx="19" ry="23" fill="#160B3C"></ellipse><circle cx="314" cy="198" r="9" fill="#FFFFFF"></circle><circle cx="331" cy="220" r="4.5" fill="#FFFFFF"></circle></g></g><path d="M292 195Q322 165 352 195" fill="none" stroke="#170D42" stroke-width="5" stroke-linecap="round"></path><ellipse cx="156" cy="251" rx="31" ry="19" fill="url(#kitne207)"></ellipse><ellipse cx="364" cy="251" rx="31" ry="19" fill="url(#kitne207)"></ellipse><ellipse cx="260" cy="262" rx="35" ry="22" fill="#FFFFFF" fill-opacity=".16"></ellipse><path d="M250 241Q260 236 270 241Q268 250 260 253Q252 250 250 241Z" fill="#FF9CCB" stroke="#FFD0E8" stroke-width="2" stroke-linejoin="round"></path><path d="M260 253V259M260 259Q252 273 239 264M260 259Q268 273 281 264" fill="none" stroke="#FFF3FB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M165 236Q125 226 82 228M166 250Q128 250 88 262M355 236Q395 226 438 228M354 250Q392 250 432 262" fill="none" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"></path></g><defs><mask id="kitm218" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="#fff"></path></mask><radialGradient id="kitsh219" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm220" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm218)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#9EC5FF" opacity="1" style="mix-blend-mode:color"></rect></g></g><defs><mask id="kitm221" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="#fff"></path></mask></defs><g mask="url(#kitm221)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="url(#kitsh219)"></path><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="none" stroke="url(#kitrm220)" stroke-width="36" stroke-opacity=".22"></path></g><path d="M150 406C148 376 164 366 184 366C204 366 220 376 218 406Q184 414 150 406Z" fill="none" stroke="url(#kitrm220)" stroke-width="6" stroke-linejoin="round"></path><path d="M173 406V392M195 406V392" stroke="#F3FDFF" stroke-width="6" stroke-linecap="round"></path><defs><mask id="kitm222" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="#fff"></path></mask><radialGradient id="kitsh223" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset=".34" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".58" stop-color="#0C0538" stop-opacity="0"></stop><stop offset="1" stop-color="#0C0538" stop-opacity=".45"></stop></radialGradient><linearGradient id="kitrm224" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".45" stop-color="#8FF0F8"></stop><stop offset="1" stop-color="#7FB8FF" stop-opacity=".55"></stop></linearGradient></defs><g mask="url(#kitm222)"><g style="isolation:isolate"><image href="/assets/images/lanterns/kit-stars.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><rect x="40" y="20" width="440" height="540" fill="#9EC5FF" opacity="1" style="mix-blend-mode:color"></rect></g></g><defs><mask id="kitm225" maskUnits="userSpaceOnUse" x="40" y="20" width="440" height="540"><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="#fff"></path></mask></defs><g mask="url(#kitm225)"><image href="/assets/images/lanterns/kit-glass.webp" x="40" y="20" width="440" height="540" preserveAspectRatio="xMidYMid slice"></image><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="url(#kitsh223)"></path><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="none" stroke="url(#kitrm224)" stroke-width="36" stroke-opacity=".22"></path></g><path d="M234 406C232 376 248 366 268 366C288 366 304 376 302 406Q268 414 234 406Z" fill="none" stroke="url(#kitrm224)" stroke-width="6" stroke-linejoin="round"></path><path d="M257 406V392M279 406V392" stroke="#F3FDFF" stroke-width="6" stroke-linecap="round"></path></svg></div>
+          <a class="pg-frame" href="https://protorest.netlify.app/" target="_blank" rel="noopener">
             <img src="./assets/images/brasa-screenshot.jpg" alt="Brasa restaurant landing page in a browser" width="941" height="340" data-i18n-attr="alt:hero.alt" />
           </a>
           <figcaption data-i18n="hero.cap">Brasa: example landing page for a restaurant</figcaption>
         </figure>
+        </div>
       </div>
     </header>
 
-    <main id="main" tabindex="-1">
+    <main id="main" class="pg-panel" tabindex="-1">
       <section class="section" id="services" aria-labelledby="svc-h">
         <div class="wrap">
           <h2 id="svc-h" class="sr-only" data-i18n="tabs.label">What I offer</h2>
@@ -265,10 +291,10 @@
       <section class="section" id="how" aria-labelledby="how-h">
         <div class="wrap">
           <h2 id="how-h" data-i18n="how.h">How it works</h2>
-          <ol class="steps">
-            <li><strong data-i18n="s1.h">Brief in writing</strong><span data-i18n="s1.p">You tell me what you need in a short message.</span></li>
-            <li><strong data-i18n="s2.h">Fixed quote</strong><span data-i18n="s2.p">You get the price and the date in writing.</span></li>
-            <li><strong data-i18n="s3.h">Delivered</strong><span data-i18n="s3.p">Live site or finished document, with one round of changes.</span></li>
+          <ol class="pg-steps" style="--steps:3">
+            <li><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 1L18.2 8.2L26.4 10L20.8 16.2L21.6 24.5L14 21.1L6.4 24.5L7.2 16.2L1.6 10L9.8 8.2Z"/></svg><strong data-i18n="s1.h">Brief in writing</strong><span data-i18n="s1.p">You tell me what you need in a short message.</span></li>
+            <li><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 1L18.2 8.2L26.4 10L20.8 16.2L21.6 24.5L14 21.1L6.4 24.5L7.2 16.2L1.6 10L9.8 8.2Z"/></svg><strong data-i18n="s2.h">Fixed quote</strong><span data-i18n="s2.p">You get the price and the date in writing.</span></li>
+            <li><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 1L18.2 8.2L26.4 10L20.8 16.2L21.6 24.5L14 21.1L6.4 24.5L7.2 16.2L1.6 10L9.8 8.2Z"/></svg><strong data-i18n="s3.h">Delivered</strong><span data-i18n="s3.p">Live site or finished document, with one round of changes.</span></li>
           </ol>
         </div>
       </section>
@@ -291,11 +317,22 @@
       </section>
     </main>
 
-    <footer class="job-line">
-      <div class="wrap">
-        <span data-i18n="job.q">Looking to hire me for a job instead?</span>
-        <br /><span data-i18n="job.more">See my projects and resume</span>
-        <br /><a href="./index.html" data-i18n="job.link">Go to the job page</a>
+    <footer class="pg-foot">
+      <div class="pg-wrap">
+        <p class="pg-hire"><span data-i18n="job.q">Looking to hire me for a job instead?</span>
+          <span data-i18n="job.more">See my projects and resume</span>
+          <a href="./index.html" data-i18n="job.link">Go to the job page</a></p>
+        <div class="pg-foot-row">
+          <span>Sebastian Herrera</span>
+          <nav aria-label="Contact" data-i18n-attr="aria-label:ft.contact">
+            <a href="mailto:sebastianherrerajr@gmail.com" data-i18n="ft.email">Email</a>
+            <a href="https://wa.me/573188022279?text=Hi%20Sebastian%21%20I%27m%20interested%20in%20discussing%20a%20digital%20project%20for%20my%20business." data-i18n-attr="href:url.wa" target="_blank" rel="noopener">WhatsApp</a>
+            <a href="https://www.linkedin.com/in/sebastian-herrera-claro-23a0af/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/soushiki" target="_blank" rel="noopener">GitHub</a>
+            <a href="./public/html/english.html" data-i18n="nav.resume" data-i18n-attr="href:url.resume">Resume</a>
+            <a href="https://sebherr-3d.netlify.app" target="_blank" rel="noopener" data-i18n="corner3d" data-i18n-attr="href:url3d">3D version</a>
+          </nav>
+        </div>
       </div>
     </footer>
 
@@ -384,17 +421,6 @@
       });
     })();
     </script>
-    <script>
-    (function () {
-      var b = document.querySelector('.nav-toggle'), l = document.getElementById('nav-links');
-      if (!b || !l) return;
-      function set(o) { b.setAttribute('aria-expanded', o ? 'true' : 'false'); l.classList.toggle('open', o); }
-      b.addEventListener('click', function () { set(b.getAttribute('aria-expanded') !== 'true'); });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') { set(false); b.focus(); }
-      });
-      l.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
-    })();
-  </script>
-</body>
+  <script src="./public/js/nav.js" defer></script>
+  </body>
 </html>
