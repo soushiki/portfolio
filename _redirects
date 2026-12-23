@@ -1,0 +1,3 @@
+# Old resume page: send visitors to the current one
+/public/html/resume.html  /public/html/english.html  301
+/public/html/resume       /public/html/english.html  301
