@@ -12,6 +12,10 @@ const open = async (page, w, h = 900, query = 'lang=en') => {
 };
 const settled = (page) => page.waitForTimeout(600);
 const sectionH = (page) => page.locator('#projects').evaluate((e) => e.getBoundingClientRect().height);
+const rect = (page, k) => tile(page, k).evaluate((t) => {
+  const r = t.getBoundingClientRect();
+  return { top: r.top, bottom: r.bottom, height: r.height, head: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0 };
+});
 // The kitty sits on the lantern: the part of the tile that is never covered by the label button's text.
 const kitty = (page, k) => tile(page, k).locator('.kit');
 
@@ -27,14 +31,20 @@ for (const w of [375, 900, 1280]) {
     await open(page, w);
     const h0 = await sectionH(page);
     for (const k of [...KEYS.slice(1), 'mino']) {
+      await kitty(page, k).scrollIntoViewIfNeeded();
+      const bottom0 = (await rect(page, k)).bottom;
       await kitty(page, k).click();
       await settled(page);
       expect(await openKeys(page), k).toEqual([k]);
       // Text stays inside its pane, in both rows and grid.
       const spare = await tile(page, k).evaluate((t) => t.getBoundingClientRect().bottom - t.querySelector('.info').getBoundingClientRect().bottom);
       expect(spare, k + ' text fits').toBeGreaterThanOrEqual(0);
-      // From 900 px of window the page must not jump (two rows, or the grid where every pane has one height).
-      if (w >= 900) expect(Math.abs((await sectionH(page)) - h0), k + ' height').toBeLessThanOrEqual(1);
+      // In two rows the page must not jump. In the grid at 900 heights differ: the card is fully on screen or keeps its bottom edge.
+      if (w >= 1280) expect(Math.abs((await sectionH(page)) - h0), k + ' height').toBeLessThanOrEqual(1);
+      else if (w === 900) {
+        const r = await rect(page, k);
+        expect((r.top >= r.head && r.bottom <= 900) || Math.abs(r.bottom - bottom0) <= 2, k + ' kept in place').toBe(true);
+      }
     }
   });
 }
@@ -112,9 +122,9 @@ test('7 Spanish names, facts and links', async ({ page }) => {
   await open(page, 1280, 900, 'lang=es');
   await expect(tile(page, 'theft').locator('button')).toHaveAccessibleName('Datos de hurto en Colombia');
   await expect(tile(page, 'secop').locator('button')).toHaveAccessibleName('Contratos públicos de Bolívar');
-  await expect(tile(page, 'mino').locator('.fact')).toHaveText('276 pruebas automáticas');
-  await expect(tile(page, 'mino').locator('.acts a')).toHaveText(['Pruébalo ahora', 'Ver el código']);
-  await expect(tile(page, 'ingresos').locator('.acts a')).toHaveText(['Caso de estudio']);
+  await expect(tile(page, 'mino').locator('.fact [data-i18n]')).toHaveText('276 pruebas automáticas');
+  await expect(tile(page, 'mino').locator('.acts a [data-i18n]')).toHaveText(['Pruébalo ahora', 'Ver el código']);
+  await expect(tile(page, 'ingresos').locator('.acts a [data-i18n]')).toHaveText(['Caso de estudio']);
   await expect(tile(page, 'mino').locator('img.sharp')).toHaveAttribute('alt', 'Minoscreto: captura de pantalla de la aplicación');
 });
 
@@ -165,4 +175,123 @@ test('11 the whole ear twitches, not only its pink inside; calm and reduced moti
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect((await ears(sel)).map((e) => e.anim), url + ' reduced').toEqual(['none', 'none']);
   }
+});
+
+for (const w of [320, 360, 375, 412, 1000, 1280]) {
+  test(`12 open card: title above the text, room under the buttons @ ${w}`, async ({ page }) => {
+    test.setTimeout(60000);
+    for (const lang of ['en', 'es']) {
+      await open(page, w, 900, `lang=${lang}&motion=calm`);
+      for (const k of KEYS) {
+        await tile(page, k).locator('button').focus();
+        const m = await tile(page, k).evaluate((t) => {
+          const q = (s) => t.querySelector(s).getBoundingClientRect();
+          return { title: q('.hl').top - q('.lbl').bottom, under: t.getBoundingClientRect().bottom - q('.acts').bottom };
+        });
+        expect(m.title, `${k} ${lang} title`).toBeGreaterThanOrEqual(0);
+        expect(m.under, `${k} ${lang} under buttons`).toBeGreaterThanOrEqual(16);
+      }
+    }
+  });
+}
+
+test('13 a language switch keeps the open card height', async ({ page }) => {
+  for (const [w, keys] of [[320, ['theft', 'secop']], [375, ['theft', 'secop']], [412, ['data']]]) {
+    await open(page, w, 900, 'lang=es&motion=calm');
+    for (const k of keys) {
+      await tile(page, k).locator('button').focus();
+      const es = (await rect(page, k)).height;
+      await page.evaluate(() => window.I18N.set('en'));
+      expect(Math.abs((await rect(page, k)).height - es), `${k} ${w} en`).toBeLessThanOrEqual(1);
+      await page.evaluate(() => window.I18N.set('es'));
+      expect(Math.abs((await rect(page, k)).height - es), `${k} ${w} es`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('14 a tapped card moves to the middle of a phone screen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 375, 812);
+  for (const k of [...KEYS.slice(1), 'mino']) {
+    await tile(page, k).locator('button').click();
+    const r = await rect(page, k);
+    const atLimit = await page.evaluate((head) => Math.abs(document.getElementById('projects').getBoundingClientRect().top - head) <= 4, r.head);
+    const space = 812 - r.head;
+    const off = r.height > space ? r.top - r.head - 8 : r.top + r.height / 2 - (r.head + space / 2);
+    expect(Math.abs(off) <= 4 || atLimit, `${k} off by ${off}`).toBe(true);
+  }
+  const y = await page.evaluate(() => scrollY);
+  await tile(page, 'mino').locator('.fact').click();
+  expect(await page.evaluate(() => scrollY), 'tap on the open card').toBe(y);
+});
+
+for (const w of [1000, 1280]) {
+  for (const k of ['webqa', 'data', 'nyc', 'secop']) {
+    test(`15 hover opens ${k} once, no flicker @ ${w}`, async ({ page }) => {
+      test.setTimeout(60000);
+      for (const f of [0.06, 0.5, 0.94]) {
+        await open(page, w, 800, 'lang=en&motion=full');
+        await tile(page, k).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        const b = await tile(page, k).boundingBox();
+        const x = b.x + b.width * f, y = b.y + b.height / 2;
+        await page.mouse.move(2, 2);
+        await page.evaluate(() => {
+          window.seen = [];
+          new MutationObserver(() => {
+            const now = [...document.querySelectorAll('[data-tile].open')].map((e) => e.dataset.tile).join();
+            if (window.seen.at(-1) !== now) window.seen.push(now);
+          }).observe(document.querySelector('#projects .rows'), { subtree: true, attributeFilter: ['class'] });
+        });
+        await page.mouse.move(x, y);
+        for (let i = 1; i <= 26; i++) {
+          await page.mouse.move(x + (i % 2), y);
+          await page.waitForTimeout(50);
+        }
+        expect(await page.evaluate(() => window.seen), 'at ' + f).toEqual([k]);
+      }
+    });
+  }
+}
+
+for (const w of [1000, 1280]) {
+  test(`16 Tab: each opened card is fully on screen @ ${w}`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Playwright WebKit does not Tab to links (Safari default)');
+    test.setTimeout(60000);
+    await open(page, w, 800);
+    await tile(page, 'mino').locator('button').focus();
+    const seen = new Set();
+    for (let i = 0; i < 30 && seen.size < KEYS.length - 1; i++) {
+      await page.keyboard.press('Tab');
+      const k = await page.evaluate(() => document.activeElement.matches('[data-tile] button') && document.activeElement.closest('[data-tile]').dataset.tile);
+      if (!k) continue;
+      seen.add(k);
+      await settled(page);
+      const r = await rect(page, k);
+      if (r.height <= 800 - r.head - 16) {
+        expect(r.top, k + ' top').toBeGreaterThanOrEqual(r.head);
+        expect(r.bottom, k + ' bottom').toBeLessThanOrEqual(800);
+      }
+    }
+    expect(seen.size).toBe(KEYS.length - 1);
+  });
+}
+
+// Opens a tile and reads the animations of the shelf in the same task.
+const openedAnimations = (page) => page.evaluate(() => {
+  document.querySelector('[data-tile="nyc"] button').click();
+  return document.getAnimations().filter((a) => a.effect.target?.closest?.('#projects'))
+    .map((a) => ({ script: a.constructor.name === 'Animation', props: a.effect.getKeyframes().flatMap((f) => Object.keys(f)).filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)) }));
+});
+
+test('17 opening animates transform only; calm and reduced motion animate nothing', async ({ page }) => {
+  await open(page, 1280, 900, 'lang=en&motion=calm');
+  expect(await openedAnimations(page), 'calm').toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 1280);
+  expect(await openedAnimations(page), 'reduced').toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, 1280, 900, 'lang=en&motion=full');
+  const own = (await openedAnimations(page)).filter((a) => a.script);
+  expect(own.length).toBeGreaterThan(0);
+  expect([...new Set(own.flatMap((a) => a.props))]).toEqual(['transform']);
 });
