@@ -10,13 +10,26 @@ test('1 en: measured section structure', async ({ page }) => {
   await expect(s.locator('table.cs-table')).toHaveCount(2);
   await expect(s.locator('.cs-card')).toHaveCount(4);
   expect(await s.locator('h2').innerText()).toBe('Measured, and what failed');
+  const t = await s.locator('table.cs-table').first().innerText();
+  expect(t).toContain('0 of 103');
+  expect(t).toContain('6.8%');
+});
+
+test('1b old figures are gone from the pages', async ({ request }) => {
+  for (const path of ['/index.html', URL, '/public/html/english.html', '/public/html/spanish.html']) {
+    const html = await (await request.get(path)).text();
+    for (const old of ['13 to 5', '13 a 5', '3.4%', '3,4%']) expect(html.includes(old), `${path}: ${old}`).toBe(false);
+  }
 });
 
 test('2 es: measured section in Spanish', async ({ page }) => {
   await page.goto(URL + '?lang=es&motion=calm', { waitUntil: 'load' });
   const s = page.locator('#measured');
   expect(await s.locator('h2').innerText()).toBe('Medido, y lo que falló');
-  expect(await s.locator('table.cs-table').first().innerText()).toContain('12,2 %');
+  const t = await s.locator('table.cs-table').first().innerText();
+  expect(t).toContain('12,2\u00a0%');
+  expect(t).toContain('0 de 103');
+  expect(t).toContain('6,8\u00a0%');
 });
 
 test('3 no sideways scroll', async ({ page }) => {

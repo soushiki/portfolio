@@ -21,7 +21,7 @@ const PAGES = [
   ['secop', 'Data project · Bolívar, Colombia', 'The number hidden in the fine print', 'Official label: 2.1% of contracts grow in price. The paperwork: 13.7%.'],
   ['secop-sql', 'SQL playground · Bolívar, Colombia', 'Run the SQL behind the findings', '102,146 public contracts in a database that runs in your browser'],
   ['minoscreto', 'Try it in your browser', 'Minoscreto', 'Hide names in Word and PDF documents before using AI, then put them back'],
-  ['ingresos', 'Project · local AI bookkeeping', 'Ingresos App', 'On 103 real September receipts, missed receipts fell from 13 to 5'],
+  ['ingresos', 'Project · local AI bookkeeping', 'Ingresos App', 'On 103 real September receipts, missed receipts fell from 13 to 0'],
   ['ingresos-demo', 'Demo · invented restaurant', 'Ingresos App: see it working', 'From the day’s papers to a balanced ledger and an Excel workbook'],
   ['formato-medico', 'Project · React + Android', 'Formato Médico', 'Six document types and 10,726 ICD-10 codes searchable offline'],
   ['cat-gacha', 'Game', 'Whisker Gacha', 'A capsule machine where you pull for cats with powers'],
