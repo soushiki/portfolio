@@ -269,6 +269,107 @@ test.describe('Panda pet', () => {
     expect(name).toBe('none');
   });
 
+  const pose = (page) => expect(page.locator('.pet-svg'));
+  const press = (page, k) => page.locator(`.pet-btn[data-act="${k}"]`).click();
+
+  for (const [name, ages, want] of [
+    ['food', { food: 5 * H, fun: 1 * H, brush: 1 * H }, 'hungry'],
+    ['fun', { food: 1 * H, fun: 3 * H, brush: 1 * H }, 'bored'],
+    ['brush', { food: 1 * H, fun: 1 * H, brush: 9 * H }, 'scruffy'],
+    ['nothing', { food: 0, fun: 0, brush: 0 }, 'happy'],
+  ]) {
+    test(`mood pose, ${name} low: ${want}`, async ({ page }) => {
+      await seedPanda(page, ages);
+      await openPanda(page);
+      await pose(page).toHaveAttribute('data-pose', want);
+    });
+  }
+
+  for (const [k, react, after] of [
+    ['food', 'eat', 'happy'],
+    ['fun', 'play', 'hungry'],
+    ['brush', 'brushed', 'hungry'],
+  ]) {
+    test(`reaction pose: ${react}, then the mood pose`, async ({ page }) => {
+      await seedPanda(page, { food: (k === 'food' ? 5 : 4) * H, fun: 1 * H, brush: 3 * H });
+      await openPanda(page);
+      await press(page, k);
+      expect(await page.locator('.pet-svg').getAttribute('data-pose')).toBe(react);
+      await page.waitForTimeout(1200);
+      await pose(page).toHaveAttribute('data-pose', react, { timeout: 1 });
+      await pose(page).toHaveAttribute('data-pose', after, { timeout: 2000 });
+    });
+  }
+
+  test('a second press restarts the reaction time', async ({ page }) => {
+    await seedPanda(page, { food: 5 * H, fun: 2 * H, brush: 1 * H });
+    await openPanda(page);
+    await press(page, 'food');
+    await page.waitForTimeout(1000);
+    await press(page, 'fun');
+    await page.waitForTimeout(1500);
+    expect(await page.locator('.pet-svg').getAttribute('data-pose')).toBe('play');
+  });
+
+  test('a language switch keeps the reaction pose', async ({ page }) => {
+    await seedPanda(page, { food: 5 * H, fun: 1 * H, brush: 1 * H });
+    await openPanda(page);
+    await press(page, 'food');
+    await page.locator('.lang-toggle:visible').click();
+    await expect(page.locator('label[for="pm-food"]')).toHaveText('Comida');
+    expect(await page.locator('.pet-svg').getAttribute('data-pose')).toBe('eat');
+  });
+
+  test('a refusal changes no pose', async ({ page }) => {
+    await seedPanda(page, { food: 5 * H, fun: 0, brush: 1 * H });
+    await openPanda(page);
+    await press(page, 'fun');
+    await expect(page.locator('.pet-msg')).toHaveText('Panda is too tired to play.');
+    await pose(page).toHaveAttribute('data-pose', 'hungry', { timeout: 1 });
+  });
+
+  test('calm motion: the pose still changes, no animation', async ({ page }) => {
+    await seedPanda(page, { food: 5 * H, fun: 1 * H, brush: 1 * H });
+    await openPanda(page, '/index.html?lang=en&motion=calm');
+    await press(page, 'food');
+    await pose(page).toHaveAttribute('data-pose', 'eat', { timeout: 1000 });
+    const name = await page.locator('.pet-cat').evaluate((el) => getComputedStyle(el).animationName);
+    expect(name).toBe('none');
+  });
+
+  test('the drawing in the HTML is the happy pose of the script', async ({ page }) => {
+    const raw = await (await page.request.get('/index.html')).text();
+    await seedPanda(page, { food: 5 * H, fun: 1 * H, brush: 1 * H });
+    await openPanda(page);
+    await pose(page).toHaveAttribute('data-pose', 'hungry');
+    await press(page, 'food');
+    await pose(page).toHaveAttribute('data-pose', 'happy', { timeout: 4000 });
+    const [fromHtml, fromJs] = await page.evaluate((html) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const box = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      box.innerHTML = doc.querySelector('.pet-cat').innerHTML;
+      return [box.innerHTML, document.querySelector('.pet-cat').innerHTML];
+    }, raw);
+    expect(fromHtml).toContain('panda-h');
+    expect(fromHtml).toBe(fromJs);
+  });
+
+  for (const w of [320, 480, 768, 1280]) {
+    test(`the drawing stays in the tile and off the meters at ${w}px`, async ({ page }) => {
+      await openPanda(page, URL_EN, { w, h: 900 });
+      const a = await page.locator('.pet-svg').boundingBox();
+      const b = await page.locator('.pet-play').boundingBox();
+      const t = await page.locator('.tile-pet').boundingBox();
+      const apart =
+        a.x + a.width <= b.x + 0.5 || b.x + b.width <= a.x + 0.5 || a.y + a.height <= b.y + 0.5 || b.y + b.height <= a.y + 0.5;
+      expect(apart).toBe(true);
+      expect(a.x).toBeGreaterThanOrEqual(t.x);
+      expect(a.y).toBeGreaterThanOrEqual(t.y);
+      expect(a.x + a.width).toBeLessThanOrEqual(t.x + t.width + 0.5);
+      expect(a.y + a.height).toBeLessThanOrEqual(t.y + t.height + 0.5);
+    });
+  }
+
   test('without JS the actions stay hidden in the HTML', async ({ page }) => {
     const res = await page.request.get('/index.html');
     expect(await res.text()).toContain('class="pet-actions" hidden');

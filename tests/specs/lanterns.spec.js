@@ -61,7 +61,7 @@ for (const w of [320, 375, 1280]) {
 }
 
 test('3 Ingresos open, the Bolívar kitty opens Bolívar, never Web QA', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000); // 10 rounds; WebKit on Windows draws this section at about 10 fps
   await open(page, 1280);
   for (let i = 0; i < 10; i++) {
     await tile(page, 'ingresos').locator('button').focus();

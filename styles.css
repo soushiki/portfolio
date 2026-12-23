@@ -701,7 +701,8 @@ html:not(.js) .dots { display: none; }
 .tile-foot { margin-top: auto; }
 /* Panda pet tile (2026-12-07) */
 .tile-pet .tile-foot a { text-decoration: underline; }
-.pet-svg { flex: none; color: var(--border); }
+.pet-svg { flex: none; overflow: visible; --pet-wh: #F3F0FF; }
+.pet-ol { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linejoin: round; }
 .pet-body { display: flex; gap: var(--s4); align-items: center; }
 .pet-play { flex: 1; min-width: 0; }
 .pet-mood { margin: 0 0 var(--s2); font-weight: 600; }
