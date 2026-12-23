@@ -56,8 +56,12 @@ html[data-page="home"] .nav { padding-inline: clamp(16px, 4vw, 48px); }
 @keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
 .tail { transform-origin: 385px 505px; animation: tail 4.6s ease-in-out infinite; }
 @keyframes tail { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
-.blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+.up { transform: translateY(-4px); animation: lid-up 5s infinite; }
+.lo { transform: translateY(62px); animation: lid-lo 5s infinite; }
+.lash { animation: lash 5s infinite; }
+@keyframes lid-up { 0%, 93% { transform: translateY(-4px); animation-timing-function: ease-in; } 95.5% { transform: translateY(25px); } 96.5% { transform: translateY(25px); animation-timing-function: ease-out; } 99.5%, 100% { transform: translateY(-4px); } }
+@keyframes lid-lo { 0%, 93% { transform: translateY(62px); animation-timing-function: ease-in; } 95.5% { transform: translateY(25px); } 96.5% { transform: translateY(25px); animation-timing-function: ease-out; } 99.5%, 100% { transform: translateY(62px); } }
+@keyframes lash { 0%, 93% { transform: translateY(0); animation-timing-function: ease-in; } 95.5% { transform: translateY(25px); } 96.5% { transform: translateY(25px); animation-timing-function: ease-out; } 99.5%, 100% { transform: translateY(0); } }
 .twl { transform-origin: 159px 115px; animation: ear 6.5s infinite; }
 .twr { transform-origin: 361px 115px; animation: ear-r 8s 2s infinite; }
 @keyframes ear { 0%, 86%, 94%, 100% { transform: rotate(0); } 90% { transform: rotate(-9deg); } }
