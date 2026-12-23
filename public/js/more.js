@@ -2,8 +2,8 @@
    Strings: i18n keys more.btn / less.btn (English defaults here). */
 (function () {
   'use strict';
-  var SEL = ['.card-body > p', '.drive-cta p', '.contact > p', '.skills-proof', '.earlier-list li > span:not(.earlier-links)',
-    '.offer p', '.example p', '.steps span', '.contact-box > p', '.section-sub', '.promise', '.lead:not([data-i18n-sized])',
+  var SEL = ['.card-body > p', '.contact > p', '.skills-proof', '.earlier-list li > span:not(.earlier-links)',
+    '.offer p', '.example p', '.contact-box > p', '.section-sub', '.promise', '.lead:not([data-i18n-sized])',
     '.demo-step > p', '.demo-why', '.cs-hero .lead'].join(',');
   var mq = window.matchMedia('(max-width: 37.5em), (max-height: 31.25em) and (max-width: 56.25em)');
   var lastW = -1, n = 0, timer;

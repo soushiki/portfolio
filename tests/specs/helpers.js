@@ -29,3 +29,27 @@ export const raf2 = (page) =>
 export function fmt(list) {
   return list.length ? '\n  ' + list.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join('\n  ') : '';
 }
+
+// Every visible result line under a closed lantern must stay clear of the other lanterns, kitties and lines.
+export const resOverlaps = (page) =>
+  page.evaluate(() => {
+    const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+    const tiles = [...document.querySelectorAll('[data-tile]')];
+    const notes = document.querySelector('.project-notes').getBoundingClientRect();
+    const out = [];
+    for (const t of tiles) {
+      const res = t.querySelector('.res');
+      if (!res.getClientRects().length) continue;
+      const r = res.getBoundingClientRect();
+      if (r.left < 0 || r.right > document.documentElement.clientWidth) out.push(`${t.dataset.tile} off screen`);
+      if (hit(r, notes)) out.push(`${t.dataset.tile} over the notes`);
+      for (const o of tiles) {
+        for (const s of ['.back', '.kit', '.res', '.lbl']) {
+          const e = o.querySelector(s);
+          if (e === res || !e.getClientRects().length) continue;
+          if (hit(r, e.getBoundingClientRect())) out.push(`${t.dataset.tile} over ${o.dataset.tile} ${s}`);
+        }
+      }
+    }
+    return out;
+  });

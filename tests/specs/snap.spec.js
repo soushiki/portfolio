@@ -57,14 +57,14 @@ test.describe('touch snap', () => {
   test('snap-align only on #intro and #projects', async ({ page }) => {
     const al = await page.evaluate(() => {
       const o = {};
-      for (const s of ['#intro', '#build', '#proof', '#projects', '#now', '#how', '#more', '#skills', '#contact', '.footer']) {
+      for (const s of ['#intro', '#howtest', '#proof', '#projects', '#about', '#more', '#skills', '#contact', '.footer']) {
         const el = document.querySelector(s);
         o[s] = el ? getComputedStyle(el).scrollSnapAlign : 'missing';
       }
       return o;
     });
     for (const s of ['#intro', '#projects']) expect(al[s], s).toBe('start');
-    for (const s of ['#build', '#proof', '#now', '#how', '#more', '#skills', '#contact', '.footer']) expect(al[s], s).toBe('none');
+    for (const s of ['#howtest', '#proof', '#about', '#more', '#skills', '#contact', '.footer']) expect(al[s], s).toBe('none');
   });
 
   test('snap switches off below #projects and back on at the top', async ({ page }) => {
@@ -78,7 +78,7 @@ test.describe('touch snap', () => {
     expect(await hasSnap(page)).toBe(true);
   });
 
-  for (const id of ['contact', 'now', 'proof']) {
+  for (const id of ['contact', 'about', 'proof']) {
     test(`dot link to #${id} scrolls past #projects`, async ({ page }) => {
       const pt = await projTop(page);
       await page.evaluate((i) => document.querySelector(`.dots a[href="#${i}"]`).click(), id);
@@ -90,15 +90,15 @@ test.describe('touch snap', () => {
   }
 
   // WebKit lands a hash URL at random places here even with snapping fully off (checked 2026-12-07), so this is Chromium only.
-  test('page loaded with #now lands on #now', async ({ page, browserName }) => {
+  test('page loaded with #about lands on #about', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'WebKit hash landing is unreliable in this test setup, snap or not');
     await page.goto('about:blank'); // a real load, not a same-document hash change
-    await page.goto(URL_EN + '#now', { waitUntil: 'load' });
+    await page.goto(URL_EN + '#about', { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const pt = await projTop(page);
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 8000 }).toBeGreaterThan(pt);
     await expect
-      .poll(async () => { await settle(page); try { await expectAt(page, '#now'); return true; } catch { return false; } }, { timeout: 10000 })
+      .poll(async () => { await settle(page); try { await expectAt(page, '#about'); return true; } catch { return false; } }, { timeout: 10000 })
       .toBe(true);
   });
 

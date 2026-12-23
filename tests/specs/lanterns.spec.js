@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
 
-const KEYS = ['mino', 'ingresos', 'theft', 'data', 'formato', 'nyc', 'webqa', 'secop'];
+const KEYS = ['nyc', 'webqa', 'mino', 'theft', 'ingresos', 'secop', 'formato', 'data'];
 const tile = (page, k) => page.locator(`[data-tile="${k}"]`);
 const openKeys = (page) => page.locator('[data-tile].open').evaluateAll((a) => a.map((e) => e.dataset.tile));
 const open = async (page, w, h = 900, query = 'lang=en') => {
@@ -19,10 +19,10 @@ const rect = (page, k) => tile(page, k).evaluate((t) => {
 // The kitty sits on the lantern: the part of the tile that is never covered by the label button's text.
 const kitty = (page, k) => tile(page, k).locator('.kit');
 
-test('1 Minoscreto open at load, exactly one open', async ({ page }) => {
+test('1 NYC 311 open at load, exactly one open', async ({ page }) => {
   await open(page, 1280);
-  expect(await openKeys(page)).toEqual(['mino']);
-  await expect(tile(page, 'mino').locator('button')).toHaveAttribute('aria-expanded', 'true');
+  expect(await openKeys(page)).toEqual(['nyc']);
+  await expect(tile(page, 'nyc').locator('button')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#projects button[aria-expanded="true"]')).toHaveCount(1);
 });
 
@@ -30,7 +30,7 @@ for (const w of [375, 900, 1280]) {
   test(`2 each lantern opens on click @ ${w}`, async ({ page }) => {
     await open(page, w);
     const h0 = await sectionH(page);
-    for (const k of [...KEYS.slice(1), 'mino']) {
+    for (const k of [...KEYS.slice(1), 'nyc']) {
       await kitty(page, k).scrollIntoViewIfNeeded();
       const bottom0 = (await rect(page, k)).bottom;
       await kitty(page, k).click();
@@ -82,29 +82,29 @@ test('3 Ingresos open, the Bolívar kitty opens Bolívar, never Web QA', async (
 test('4 Tab opens the focused lantern even with a resting mouse on another', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Playwright WebKit does not Tab to links (Safari default)');
   await open(page, 1280);
-  const b = await tile(page, 'webqa').boundingBox();
+  const b = await tile(page, 'theft').boundingBox();
   await page.waitForTimeout(300);
   await page.mouse.move(b.x + b.width / 2 - 8, b.y + b.height / 2);
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await settled(page);
-  await tile(page, 'mino').locator('button').focus();
+  await tile(page, 'nyc').locator('button').focus();
   await settled(page);
-  expect(await openKeys(page)).toEqual(['mino']);
+  expect(await openKeys(page)).toEqual(['nyc']);
   for (let i = 0; i < 3; i++) await page.keyboard.press('Tab'); // Try it, code, next lantern
   await settled(page);
-  expect(await openKeys(page)).toEqual(['ingresos']);
+  expect(await openKeys(page)).toEqual(['webqa']);
 });
 
 test('5 links of closed lanterns are not in the Tab order', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Playwright WebKit does not Tab to links (Safari default)');
   await open(page, 1280);
-  await tile(page, 'mino').locator('button').focus();
+  await tile(page, 'nyc').locator('button').focus();
   const seen = [];
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press('Tab');
     seen.push(await page.evaluate(() => document.activeElement.closest('[data-tile]')?.dataset.tile));
   }
-  expect(seen).toEqual(['mino', 'mino', 'ingresos', 'ingresos']);
+  expect(seen).toEqual(['nyc', 'nyc', 'webqa', 'webqa']);
   expect(await page.locator('[data-tile]:not(.open) .info a').evaluateAll((a) => a.every((e) => getComputedStyle(e).visibility === 'hidden'))).toBe(true);
 });
 
@@ -214,7 +214,7 @@ test('13 a language switch keeps the open card height', async ({ page }) => {
 test('14 a tapped card moves to the middle of a phone screen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 375, 812);
-  for (const k of [...KEYS.slice(1), 'mino']) {
+  for (const k of [...KEYS.slice(1), 'nyc']) {
     await tile(page, k).locator('button').click();
     const r = await rect(page, k);
     const atLimit = await page.evaluate((head) => Math.abs(document.getElementById('projects').getBoundingClientRect().top - head) <= 4, r.head);
@@ -223,12 +223,12 @@ test('14 a tapped card moves to the middle of a phone screen', async ({ page }) 
     expect(Math.abs(off) <= 4 || atLimit, `${k} off by ${off}`).toBe(true);
   }
   const y = await page.evaluate(() => scrollY);
-  await tile(page, 'mino').locator('.fact').click();
+  await tile(page, 'nyc').locator('.fact').click();
   expect(await page.evaluate(() => scrollY), 'tap on the open card').toBe(y);
 });
 
 for (const w of [1000, 1280]) {
-  for (const k of ['webqa', 'data', 'nyc', 'secop']) {
+  for (const k of ['webqa', 'data', 'mino', 'secop']) {
     test(`15 hover opens ${k} once, no flicker @ ${w}`, async ({ page }) => {
       test.setTimeout(60000);
       for (const f of [0.06, 0.5, 0.94]) {
@@ -262,7 +262,7 @@ for (const w of [1000, 1280]) {
     test.skip(browserName === 'webkit', 'Playwright WebKit does not Tab to links (Safari default)');
     test.setTimeout(60000);
     await open(page, w, 800);
-    await tile(page, 'mino').locator('button').focus();
+    await tile(page, 'nyc').locator('button').focus();
     const seen = new Set();
     for (let i = 0; i < 30 && seen.size < KEYS.length - 1; i++) {
       await page.keyboard.press('Tab');
@@ -282,7 +282,7 @@ for (const w of [1000, 1280]) {
 
 // Opens a tile and reads the animations of the shelf in the same task.
 const openedAnimations = (page) => page.evaluate(() => {
-  document.querySelector('[data-tile="nyc"] button').click();
+  document.querySelector('[data-tile="mino"] button').click();
   return document.getAnimations().filter((a) => a.effect.target?.closest?.('#projects'))
     .map((a) => ({ script: a.constructor.name === 'Animation', props: a.effect.getKeyframes().flatMap((f) => Object.keys(f)).filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)) }));
 });
@@ -325,7 +325,7 @@ test.describe('mouse and scroll', () => {
       window.ys = [];
       new MutationObserver(() => {
         const now = [...document.querySelectorAll('[data-tile].open')].map((e) => e.dataset.tile).join();
-        if (now !== 'mino') window.seen.push(now + ' @ ' + Math.round(scrollY));
+        if (now !== 'nyc') window.seen.push(now + ' @ ' + Math.round(scrollY));
       }).observe(document.querySelector('#projects .rows'), { subtree: true, attributeFilter: ['class'] });
       (function f() { window.ys.push(window.scrollY); requestAnimationFrame(f); })();
     });
@@ -346,10 +346,10 @@ test.describe('mouse and scroll', () => {
     await show(page);
     await page.mouse.wheel(0, 40);
     await page.waitForTimeout(400);
-    const p = await middle(page, 'nyc');
+    const p = await middle(page, 'mino');
     await page.mouse.move(p.x - 5, p.y);
     await page.mouse.move(p.x + 5, p.y, { steps: 5 });
-    await expect.poll(() => openKeys(page)).toEqual(['nyc']);
+    await expect.poll(() => openKeys(page)).toEqual(['mino']);
   });
 
   test('20 a click right after a scroll opens the gem', async ({ page }) => {
@@ -357,9 +357,9 @@ test.describe('mouse and scroll', () => {
     const y0 = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, 40);
     await page.waitForFunction((y) => scrollY >= y + 40, y0); // the wheel call returns before the page has moved
-    const p = await middle(page, 'nyc');
+    const p = await middle(page, 'mino');
     await page.mouse.click(p.x, p.y);
-    expect(await openKeys(page)).toEqual(['nyc']);
+    expect(await openKeys(page)).toEqual(['mino']);
   });
 
   test('21 on #intro only the cats on screen move their eyes', async ({ page }) => {

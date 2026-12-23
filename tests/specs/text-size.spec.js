@@ -1,11 +1,11 @@
 import { test, expect } from './fixtures.js';
-import { load } from './helpers.js';
+import { load, resOverlaps } from './helpers.js';
 
 // Small bugs, round 2 (2026-12-23): 200 % text. A 32 px default font is what the browser's "very large text"
 // setting does; only Chromium can be told that here, so WebKit skips this file.
 const PAGES = ['/index.html', '/services.html', '/secop.html', '/secop-sql.html', '/nyc311.html',
   ...['minoscreto', 'ingresos', 'ingresos-demo', 'formato-medico'].map((n) => `/public/html/${n}.html`)];
-const CUT = '.ck-name, .id-card dd, .log-prompt';
+const CUT = '.ck-name';
 
 const cutWords = (page) =>
   page.evaluate((sel) => [...document.querySelectorAll(sel)]
@@ -44,11 +44,20 @@ for (const url of PAGES) {
   }
 }
 
-test('live names and hero facts wrap at 320, 360 and 375', async ({ page }) => {
+test('live names wrap at 320, 360 and 375', async ({ page }) => {
   for (const w of [320, 360, 375]) {
     await load(page, '/index.html?lang=es', { w, h: 800 });
-    await page.locator('#now').scrollIntoViewIfNeeded();
+    await page.locator('.tile-checks').scrollIntoViewIfNeeded();
     await expect(page.locator('.checks li .ck-status').first()).toContainText('Correcto');
     expect(await cutWords(page), `${w}px`).toEqual([]);
   }
 });
+
+for (const lang of ['en', 'es']) {
+  test(`shelf result lines overlap nothing: ${lang}`, async ({ page }) => {
+    for (const w of [320, 375, 768, 1280]) {
+      await load(page, `/index.html?lang=${lang}`, { w, h: 800 });
+      expect(await resOverlaps(page), `${w}px`).toEqual([]);
+    }
+  });
+}

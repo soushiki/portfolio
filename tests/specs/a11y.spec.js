@@ -71,7 +71,7 @@ for (const url of PAGES) {
       const bad = await page.evaluate(() => {
         const out = [];
         const toS = (s) => (s.trim().endsWith('ms') ? parseFloat(s) / 1000 : parseFloat(s));
-        for (const el of document.querySelectorAll('a, button, .btn, .door, .lang-toggle, .motion-toggle')) {
+        for (const el of document.querySelectorAll('a, button, .btn, .lang-toggle, .motion-toggle')) {
           const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
           if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none') continue;
           const id = `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${el.textContent.trim().slice(0, 20)}"`;

@@ -1,7 +1,7 @@
-/* Intro panels: reveal (IntersectionObserver), count-up on the Proof panel, progress dots, and a
+/* Progress dots, and a
    full-page-slider snap: wheel, swipe and keys switch section at once (450 ms glide, one flick = one section)
    from the top of #intro to the top of #projects.
-   #build and #proof come after #projects and scroll like any section. A panel taller than the screen scrolls freely inside itself.
+   Everything below #projects scrolls freely. A panel taller than the screen scrolls freely inside itself.
    Off for short landscape (height <= 500); hash links and focus scrolling stay native.
    On touch screens (pointer: coarse) the touch handlers do nothing: CSS native mandatory snapping does the swipe,
    switched on (html.snap-intro) only while the page is above the top of #projects. */
@@ -9,48 +9,7 @@
   'use strict';
   var root = document.documentElement;
   function calm() { return root.classList.contains('motion-calm'); }
-  var panels = document.querySelectorAll('.panel');
-  var kinds = document.querySelectorAll('#build .kind');
-  if (!('IntersectionObserver' in window)) {
-    panels.forEach(function (p) { p.classList.add('is-in'); });
-    kinds.forEach(function (k) { k.classList.add('is-seen'); });
-    return;
-  }
-
-  // #build cards: each card gets .is-seen once from its own observer (CSS plays the entrance); focus also reveals it
-  var kio = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-seen'); kio.unobserve(e.target); } });
-  }, { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });
-  kinds.forEach(function (k) {
-    kio.observe(k);
-    k.addEventListener('focusin', function () { k.classList.add('is-seen'); });
-  });
-
-  // Reveal: once a panel is 20% in view its children play the full rise on a clock (CSS transition), once.
-  var rev = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rev.unobserve(e.target); } });
-  }, { threshold: 0.2 });
-  panels.forEach(function (p) { rev.observe(p); });
-
-  // Count-up once, full motion only
-  var counts = document.querySelectorAll('.count[data-count]');
-  var proof = document.getElementById('proof');
-  if (proof && counts.length) {
-    var done = false;
-    var cio = new IntersectionObserver(function (es) {
-      if (done || !es.some(function (e) { return e.isIntersecting; })) return;
-      done = true; cio.disconnect();
-      if (calm()) return;
-      var t0 = performance.now(), dur = 800;
-      counts.forEach(function (c) { c.textContent = '0'; });
-      (function tick(now) {
-        var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        counts.forEach(function (c) { c.textContent = Math.round(+c.getAttribute('data-count') * e); });
-        if (k < 1) requestAnimationFrame(tick);
-      })(t0);
-    }, { threshold: 0.25 });
-    cio.observe(proof);
-  }
+  if (!('IntersectionObserver' in window)) return;
 
   // Progress dots
   var links = document.querySelectorAll('.dots a');

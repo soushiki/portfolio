@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.js';
 import { load, openMenu, raf2 } from './helpers.js';
 
 // Small bugs, round 2 (2026-12-23): cut words, rotating the phone (200 % text: text-size.spec.js).
-const CUT = '.ck-name, .id-card dd, .log-prompt';
+const CUT = '.ck-name';
 
 const cutWords = (page) =>
   page.evaluate((sel) => [...document.querySelectorAll(sel)]
@@ -10,10 +10,10 @@ const cutWords = (page) =>
     .map((e) => `${e.className || e.tagName} "${e.textContent.trim().slice(0, 40)}"`), CUT);
 
 for (const lang of ['en', 'es']) {
-  test(`live names, hero facts and log prompt wrap, never cut: ${lang}`, async ({ page }) => {
+  test(`live names wrap, never cut: ${lang}`, async ({ page }) => {
     for (const w of [320, 360, 375]) {
       await load(page, `/index.html?lang=${lang}`, { w, h: 800 });
-      await page.locator('#now').scrollIntoViewIfNeeded();
+      await page.locator('.tile-checks').scrollIntoViewIfNeeded();
       await expect(page.locator('.checks li .ck-status').first()).toContainText(lang === 'en' ? 'Passed' : 'Correcto');
       expect(await cutWords(page), `${w}px`).toEqual([]);
     }

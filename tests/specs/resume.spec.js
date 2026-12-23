@@ -18,7 +18,7 @@ for (const p of PAGES) {
 
   test(`2 ${p.name}: download link works`, async ({ page }) => {
     await page.goto(path(p) + '?motion=calm', { waitUntil: 'load' });
-    const a = page.locator('.cv-bar a[download]');
+    const a = page.locator('.cvtop a[download]');
     await expect(a).toHaveCount(1);
     const href = await a.evaluate((e) => e.href);
     expect(href.endsWith('/public/resume/' + p.pdf)).toBe(true);
@@ -38,9 +38,9 @@ for (const p of PAGES) {
   test(`5 ${p.name}: bar links at least 44px`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(path(p) + '?motion=calm', { waitUntil: 'load' });
-    const links = page.locator('.cv-bar a');
-    expect(await links.count()).toBe(3);
-    for (let i = 0; i < 3; i++) {
+    const links = page.locator('.nav-brand, .nav .lang-toggle a, .cvtop a');
+    expect(await links.count()).toBe(5);
+    for (let i = 0; i < 5; i++) {
       const b = await links.nth(i).boundingBox();
       expect(b.height).toBeGreaterThanOrEqual(44);
       expect(b.width).toBeGreaterThanOrEqual(44);
@@ -50,18 +50,18 @@ for (const p of PAGES) {
   test(`6 ${p.name}: calm motion has no animation`, async ({ page }) => {
     await page.goto(path(p) + '?motion=calm', { waitUntil: 'load' });
     expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(false);
-    expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
-    expect(await page.locator('.page > header').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    expect(await page.locator('.sheet').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+    expect(await page.locator('.sheet > h1').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   });
 
   test(`7 ${p.name}: plays on every visit`, async ({ page }) => {
     await page.goto(path(p), { waitUntil: 'load' });
     expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(true);
     await expect(page.locator('.cv-intro')).toHaveCount(0);
-    expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).animationName)).toBe('cv-drop');
+    expect(await page.locator('.sheet').evaluate((e) => getComputedStyle(e).animationName)).toBe('cv-drop');
     await page.waitForTimeout(1800);
-    expect(await page.locator('.page').evaluate((e) => getComputedStyle(e).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
-    const ops = await page.locator('.page > *').evaluateAll((a) => a.map((e) => getComputedStyle(e).opacity));
+    expect(await page.locator('.sheet').evaluate((e) => getComputedStyle(e).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+    const ops = await page.locator('.sheet > :not(.pg-kit)').evaluateAll((a) => a.map((e) => getComputedStyle(e).opacity));
     expect(ops.every((o) => o === '1')).toBe(true);
     await page.reload({ waitUntil: 'load' });
     expect(await page.locator('html').evaluate((e) => e.classList.contains('cv-anim'))).toBe(true);
@@ -89,7 +89,7 @@ for (const p of PAGES) {
   test(`10 ${p.name}: bar hidden in print`, async ({ page }) => {
     await page.goto(path(p) + '?motion=calm', { waitUntil: 'load' });
     await page.emulateMedia({ media: 'print' });
-    expect(await page.locator('.cv-bar').evaluate((e) => getComputedStyle(e).display)).toBe('none');
+    for (const x of ['.nav', '.cvtop', '.sheet .pg-kit']) expect(await page.locator(x).evaluate((e) => getComputedStyle(e).display), x).toBe('none');
   });
 }
 

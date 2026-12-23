@@ -161,7 +161,7 @@ for (const url of PAGES) {
 
 // One left edge on the home page (2026-12-22).
 test('home: header and every section share one left edge, and the rail covers nothing', async ({ page }) => {
-  const heads = ['.nav-brand', '#intro h1', '#proj-h', '#build-h', '#proof-h', '#now-h', '#how-h-home', '#skills h2', '#contact h2'];
+  const heads = ['.nav-brand', '#intro h1', '#proj-h', '#hiw-h', '#proof-h', '#about-h', '#skills h2', '#contact h2'];
   for (const lang of ['en', 'es']) {
     for (const w of [601, 768, 900, 1200, 1280, 1440, 1920, 2560]) {
       await load(page, `/index.html?lang=${lang}`, { w, h: 900 });
