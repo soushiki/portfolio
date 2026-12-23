@@ -132,13 +132,20 @@
     });
   }
 
+  var started = false;
   function init() {
-    document.querySelectorAll('[data-lang-toggle]').forEach(function (h) { h.appendChild(makeToggle()); });
-    document.querySelectorAll('[data-i18n-sized]').forEach(function (cell) {
-      var s = cell.querySelector('[data-i18n]');
-      if (s) ghosts(cell, [s.textContent, dict[s.getAttribute('data-i18n')]]);
-    });
-    apply();
+    if (started) return;
+    started = true;
+    try {
+      document.querySelectorAll('[data-lang-toggle]').forEach(function (h) { h.appendChild(makeToggle()); });
+      document.querySelectorAll('[data-i18n-sized]').forEach(function (cell) {
+        var s = cell.querySelector('[data-i18n]');
+        if (s) ghosts(cell, [s.textContent, dict[s.getAttribute('data-i18n')]]);
+      });
+      apply();
+    } finally {
+      document.documentElement.classList.remove('i18n-wait');
+    }
   }
 
   window.I18N = {
@@ -147,7 +154,8 @@
     set: set,
     apply: apply,
     ghosts: ghosts,
-    onChange: function (fn) { listeners.push(fn); }
+    onChange: function (fn) { listeners.push(fn); },
+    start: init // for a page that must not wait for DOMContentLoaded
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

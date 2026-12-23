@@ -3,6 +3,18 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>html.i18n-wait body { visibility: hidden; }</style>
+    <script>/* Spanish page: stay hidden until i18n.js has translated it (3 s limit), so no English shows first */
+    (function () {
+      var r = document.documentElement, l = new URLSearchParams(location.search).get('lang');
+      function ok(v) { return v === 'es' || v === 'en'; }
+      if (!ok(l)) { try { l = localStorage.getItem('lang'); } catch (e) {} }
+      if (!ok(l)) l = r.getAttribute('data-default-lang');
+      if (!ok(l)) l = /^es/i.test(navigator.language || '') ? 'es' : 'en';
+      if (l !== 'es') return;
+      r.classList.add('i18n-wait');
+      setTimeout(function () { r.classList.remove('i18n-wait'); }, 3000);
+    })();</script>
     <script>
     (function () {
       var q = new URLSearchParams(location.search).get('motion'), mode, source;
