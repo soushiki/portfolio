@@ -144,11 +144,14 @@
 
   function cancelGlide() { if (gliding) { cancelAnimationFrame(raf); gliding = false; } }
   function glide(target) {
+    var wait = gliding ? 0 : 2; // frames for lanterns.js to stop the star animations before the page moves
     cancelGlide();
     var from = scrollY, t0 = performance.now(), prev = t0, slow = 0, dur = calm() ? 600 : 450;
     if (Math.abs(target - from) < 1) return;
+    window.dispatchEvent(new Event('glidestart'));
     gliding = true; acc = 0; extra = 0; glideTo = target; glideDir = target > from ? 1 : -1;
     (function step(now) {
+      if (wait-- > 0) { t0 = prev = performance.now(); raf = requestAnimationFrame(step); return; }
       slow = Math.max(slow, now - prev); prev = now;
       // The first frame's clock can be older than t0: without the 0 the page would first jump backwards.
       var k = Math.max(0, Math.min(1, (now - t0) / dur)), e = calm() ? (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2) : 1 - Math.pow(1 - k, 3);

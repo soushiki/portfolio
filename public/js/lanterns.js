@@ -7,7 +7,7 @@
   var tiles = root.querySelectorAll('[data-tile]');
   var timer = 0, next = null;
   var running = [], mx = -1, my = -1, hoverAt = null, was = null;
-  var scrolled = -1e4, rest = null;
+  var scrolled = -1e4, rest = null, jumped = -1e4, hushed = 0;
 
   function still() {
     return document.documentElement.classList.contains('motion-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +38,7 @@
     } else if (top < head) d = r.top - head - 8;
     // A pointer that was on the lantern stays inside the card.
     if (mx >= old.left && mx <= old.right && my >= old.top && my <= old.bottom) d = Math.max(r.top - my, Math.min(r.bottom - my - 1, d));
-    if (d) scrollBy({ top: d, behavior: 'instant' });
+    if (d) { jumped = performance.now(); scrollBy({ top: d, behavior: 'instant' }); }
   }
   function move(el, from, pseudo) {
     if (!el.animate) return;
@@ -107,7 +107,18 @@
     var t = tileOf(e), n = t && !t.classList.contains('open') ? t : null;
     if (n !== next) wait(n);
   });
-  addEventListener('scroll', function () { scrolled = performance.now(); rest = true; wait(null); }, { passive: true });
+  // The ~390 looping star, glint and cat animations are a layer each: together they halve the frame rate of a scroll.
+  // They stand still from the start of a scroll (or of the glide in intro.js) until 400 ms after it.
+  function hush() {
+    if (!hushed) document.documentElement.classList.add('scrolling');
+    clearTimeout(hushed);
+    hushed = setTimeout(function () { hushed = 0; document.documentElement.classList.remove('scrolling'); }, 400);
+  }
+  addEventListener('glidestart', hush);
+  addEventListener('scroll', function () {
+    scrolled = performance.now(); rest = true; wait(null);
+    if (scrolled - jumped > 100) hush(); // not for the small jump of an opening card
+  }, { passive: true });
   root.addEventListener('mouseout', function (e) {
     var t = tileOf(e);
     if (t && !t.contains(e.relatedTarget)) wait(null);

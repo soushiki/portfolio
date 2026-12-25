@@ -180,6 +180,25 @@ test.describe('fast wheel', () => {
     });
   }
 
+  // 2026-12-25: hundreds of looping star animations halved the frame rate of a scroll in full motion.
+  test('star and cat animations stand still during a scroll and start again after it', async ({ page }) => {
+    const pt = (await open(page, 1280, 720)).pop();
+    const count = () => page.evaluate(() => {
+      const c = { running: 0, paused: 0 };
+      document.getAnimations().forEach((a) => {
+        const el = a.effect && a.effect.target;
+        if (a.animationName && el && el.closest('#intro, #projects') && a.playState in c) c[a.playState]++;
+      });
+      return c;
+    });
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), pt);
+    await expect.poll(async () => (await count()).running).toBeGreaterThan(50);
+    await page.mouse.wheel(0, -100);
+    await expect.poll(async () => { const c = await count(); return c.paused > 50 && c.running === 0; }, { intervals: [20] }).toBe(true);
+    await expect.poll(() => y(page)).toBeLessThanOrEqual(2);
+    await expect.poll(async () => (await count()).running).toBeGreaterThan(20);
+  });
+
   test('one notch still stops at the edge of a panel taller than the screen', async ({ page }) => {
     const stops = await open(page, 1366, 650);
     test.skip(stops.length !== 3, `no in-between stop here: ${stops}`);

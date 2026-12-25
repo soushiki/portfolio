@@ -219,7 +219,7 @@ html[data-page="home"] .contact-svc { margin: 24px 0 0; }
 }
 
 /* ---------- Off screen, calm and reduced motion, forced colours ---------- */
-.off *:not(button) { animation-play-state: paused !important; } /* the button fade-in is finite: a paused one would never finish */
+.scrolling :is(#intro, #projects) :is(.tw, .glint, .tail, .up, .lo, .lash, .twl, .twr, .dangle, .wl, .wr), .off *:not(button) { animation-play-state: paused !important; } /* the button fade-in is finite: a paused one would never finish */
 html.motion-calm .shelf-section *, html.motion-calm .shelf-section *::before, html.motion-calm .shelf-section *::after, html.motion-calm [data-pupil] { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #intro *, #intro *::before, .shelf-section *, .shelf-section *::before, .shelf-section *::after { animation: none !important; transition: none !important; }
