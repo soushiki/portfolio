@@ -118,6 +118,8 @@ html[data-page="home"] .nav { padding-inline: clamp(16px, 4vw, 48px); }
 .lamp.open::after { opacity: 1; transition: opacity .12s .1s; }
 .kit { position: absolute; z-index: 3; width: 84px; left: calc(50% - 42px); bottom: calc(100% + var(--cw) * .16 - 3px); }
 .kit svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* The hero cat's 3.5-unit mouth is about 0.6 px on the small cats and fades out on 1x screens */
+.kit .mouth, .rail-cat .mouth { stroke-width: 8.5px; }
 .open .kit { left: 18px; bottom: calc(100% - 3px); }
 .kit .asleep { display: inline; }
 .kit .awake { display: none; }
